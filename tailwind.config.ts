@@ -1,4 +1,3 @@
-
 import type {Config} from 'tailwindcss';
 
 export default {
@@ -12,7 +11,7 @@ export default {
     extend: {
       fontFamily: {
         body: ["'DM Sans'", 'sans-serif'],
-        headline: ["'Playfair Display'", 'serif'],
+        headline: ["'Cormorant Garamond'", 'serif'],
         code: ['monospace'],
       },
       colors: {
