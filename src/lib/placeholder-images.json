@@ -1,3 +1,34 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-can",
+      "description": "Premium sparkling water can with dramatic lighting",
+      "imageUrl": "/images/hero-can.png",
+      "imageHint": "sparkling water can"
+    },
+    {
+      "id": "citrus-flavour",
+      "description": "Deep amber citrus sparkling water can",
+      "imageUrl": "/images/citrus-flavour.png",
+      "imageHint": "orange citrus"
+    },
+    {
+      "id": "berry-flavour",
+      "description": "Deep rose berry sparkling water can",
+      "imageUrl": "/images/berry-flavour.png",
+      "imageHint": "berries fruit"
+    },
+    {
+      "id": "mint-flavour",
+      "description": "Deep teal mint sparkling water can",
+      "imageUrl": "/images/mint-flavour.png",
+      "imageHint": "mint leaf"
+    },
+    {
+      "id": "tropical-flavour",
+      "description": "Deep gold tropical sparkling water can",
+      "imageUrl": "/images/tropical-flavour.png",
+      "imageHint": "tropical fruit"
+    }
+  ]
 }
