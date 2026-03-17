@@ -1,3 +1,4 @@
+
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 
@@ -104,6 +105,7 @@ export default function RootLayout({
               dot.style.transform = 'translate(-50%, -50%) scale(1)';
             }
 
+            // Using event delegation to capture dynamically created elements (like Sheet/Dialog buttons)
             document.addEventListener('mouseover', function(e) {
               var target = e.target;
               while (target && target !== document) {
