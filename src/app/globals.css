@@ -23,7 +23,7 @@
     --border: 0 0% 15%;
     --input: 0 0% 15%;
     --ring: 0 0% 100%;
-    --radius: 0.2rem;
+    --radius: 0rem;
     
     --flavour-citrus: 21 60% 25%;
     --flavour-berry: 335 35% 25%;
@@ -37,11 +37,12 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground selection:bg-accent selection:text-white;
-    font-feature-settings: "ss01", "ss02", "cv01", "cv02";
+    @apply bg-background text-foreground selection:bg-white/10 selection:text-white font-light;
+    line-height: 1.8;
   }
   h1, h2, h3, h4, h5, h6 {
-    @apply font-headline;
+    @apply font-headline font-light tracking-wide;
+    letter-spacing: 0.05em;
   }
 }
 

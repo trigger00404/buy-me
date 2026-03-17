@@ -12,6 +12,7 @@ export default {
       fontFamily: {
         body: ["'DM Sans'", 'sans-serif'],
         headline: ["'Cormorant Garamond'", 'serif'],
+        label: ["'Cormorant SC'", 'serif'],
         code: ['monospace'],
       },
       colors: {
