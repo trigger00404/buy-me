@@ -1,0 +1,11 @@
+UPLOAD YOUR PNG IMAGES TO THIS FOLDER (public/images/)
+
+Please use the following filenames exactly:
+
+- hero-can.png
+- citrus-flavour.png
+- berry-flavour.png
+- mint-flavour.png
+- tropical-flavour.png
+
+The application is already configured to look for these local files.
