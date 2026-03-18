@@ -1,12 +1,12 @@
-"use client";
+"use client"
 
-import React, { useEffect, useState, useRef } from 'react';
+import * as React from "react"
+import { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import { ShoppingBag, X, Menu } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
-import { CartDrawer, type CartItem } from '@/components/CartDrawer';
 
 const NAV_LINKS = [
   { label: 'Collections', href: '#flavours' },
@@ -15,22 +15,18 @@ const NAV_LINKS = [
 ];
 
 interface NavbarProps {
-  cart: CartItem[];
-  onUpdateQuantity: (id: string, quantity: number) => void;
-  onClearCart: () => void;
+  onCartOpen?: () => void;
+  cartCount?:  number;
 }
 
-export function Navbar({ cart, onUpdateQuantity, onClearCart }: NavbarProps) {
+export function Navbar({ onCartOpen, cartCount = 0 }: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [date, setDate] = useState<Date | undefined>();
   const [reserveOpen, setReserveOpen] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
-  const [cartOpen, setCartOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const menuRef = useRef<HTMLDivElement>(null);
-
-  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   // Scroll detection + progress
   useEffect(() => {
@@ -116,9 +112,9 @@ export function Navbar({ cart, onUpdateQuantity, onClearCart }: NavbarProps) {
 
           {/* Cart trigger */}
           <button
-            onClick={() => setCartOpen(true)}
+            onClick={onCartOpen}
             className="relative text-white/40 hover:text-white transition-colors duration-300 p-1.5"
-            aria-label="Open Cart"
+            aria-label="Cart"
           >
             <ShoppingBag size={17} strokeWidth={1.2} />
             {cartCount > 0 && (
@@ -239,15 +235,6 @@ export function Navbar({ cart, onUpdateQuantity, onClearCart }: NavbarProps) {
         )}
       </nav>
 
-      {/* Cart Drawer */}
-      <CartDrawer 
-        open={cartOpen} 
-        onClose={() => setCartOpen(false)} 
-        cart={cart}
-        onUpdate={onUpdateQuantity}
-        onClear={onClearCart}
-      />
-
       {/* Mobile Menu */}
       <div
         className={cn(
@@ -295,10 +282,10 @@ export function Navbar({ cart, onUpdateQuantity, onClearCart }: NavbarProps) {
         </nav>
 
         <button
-          onClick={() => { setMobileOpen(false); setReserveOpen(true); }}
+          onClick={() => { setMobileOpen(false); onCartOpen?.(); }}
           className="border border-white/15 text-white/45 h-12 text-[9px] uppercase tracking-[0.45em] font-light hover:border-white/30 hover:text-white transition-all duration-300 mt-auto"
         >
-          Reserve Now
+          View Cart
         </button>
 
         <p className="text-white/12 text-[8px] uppercase tracking-[0.4em] font-light mt-6 text-center">

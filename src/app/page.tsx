@@ -12,10 +12,11 @@ import { Testimonials } from '@/components/Testimonials';
 import { InstagramStrip } from '@/components/InstagramStrip';
 import { PriceCTA } from '@/components/PriceCTA';
 import { Footer } from '@/components/Footer';
-import type { CartItem } from '@/components/CartDrawer';
+import { CartDrawer, type CartItem } from '@/components/CartDrawer';
 
 export default function Home() {
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [isCartOpen, setIsCartOpen] = useState(false);
 
   const handleUpdateQuantity = (id: string, quantity: number) => {
     setCart(prev => {
@@ -50,12 +51,21 @@ export default function Home() {
 
   const handleClearCart = () => setCart([]);
 
+  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+
   return (
     <main className="min-h-screen bg-[#0A0A0A] text-white overflow-x-hidden selection:bg-white selection:text-black">
       <Navbar 
-        cart={cart} 
-        onUpdateQuantity={handleUpdateQuantity} 
-        onClearCart={handleClearCart} 
+        onCartOpen={() => setIsCartOpen(true)}
+        cartCount={cartCount}
+      />
+      
+      <CartDrawer 
+        open={isCartOpen} 
+        onClose={() => setIsCartOpen(false)} 
+        cart={cart}
+        onUpdate={handleUpdateQuantity}
+        onClear={handleClearCart}
       />
       
       <section id="hero">
