@@ -10,7 +10,6 @@ const FLAVOURS = [
     id:          'the-edge',
     name:        'The Edge',
     sub:         'Sharp Persian Lime',
-    description: 'Bold, unapologetic, unforgettable.',
     price:       '₹49',
     color:       '#10B981',
     colorGlow:   'rgba(16, 185, 129, 0.18)',
@@ -22,7 +21,6 @@ const FLAVOURS = [
     id:          'midnight-berry',
     name:        'Midnight Berry',
     sub:         'Wild Forest Essence',
-    description: 'Dark and complex. Lingers long.',
     price:       '₹49',
     color:       '#7C3AED',
     colorGlow:   'rgba(124, 58, 237, 0.18)',
@@ -34,7 +32,6 @@ const FLAVOURS = [
     id:          'first-bloom',
     name:        'First Bloom',
     sub:         'Damask Rose Petals',
-    description: 'Feminine, floral, impossibly refined.',
     price:       '₹49',
     color:       '#F43F5E',
     colorGlow:   'rgba(244, 63, 94, 0.18)',
@@ -46,7 +43,6 @@ const FLAVOURS = [
     id:          'golden-hour',
     name:        'Golden Hour',
     sub:         'Alphonso Mango Fizz',
-    description: 'The taste of a perfect evening.',
     price:       '₹49',
     color:       '#F59E0B',
     colorGlow:   'rgba(245, 158, 11, 0.18)',
@@ -82,7 +78,7 @@ export function FlavourGrid() {
       <style>{`
         @keyframes canLift {
           from { transform: translateY(0px) scale(1); }
-          to   { transform: translateY(-12px) scale(1.04); }
+          to   { transform: translateY(-14px) scale(1.05); }
         }
         @keyframes gridFadeUp {
           from { opacity: 0; transform: translateY(30px); }
@@ -150,7 +146,7 @@ export function FlavourGrid() {
                 style={{
                   fontSize:      'clamp(3.5rem, 10vw, 8rem)',
                   color:         f.color,
-                  opacity:       isHovered ? 0.05 : 0.02,
+                  opacity:       isHovered ? 0.06 : 0.025,
                   letterSpacing: '-0.04em',
                   transition:    'opacity 0.5s ease',
                 }}
@@ -168,11 +164,11 @@ export function FlavourGrid() {
                 </p>
               </div>
 
-              {/* ── Real product image ── */}
-              <div className="absolute inset-0 flex items-center justify-center z-10 px-10 pt-10 pb-24">
+              {/* ── Product image ── */}
+              <div className="absolute inset-0 flex items-center justify-center z-10 px-10 pt-10 pb-28">
                 <div
                   className={cn(
-                    "relative w-full h-full transition-transform duration-500",
+                    "relative w-full h-full",
                     isHovered ? "can-lift" : "can-rest"
                   )}
                 >
@@ -182,48 +178,69 @@ export function FlavourGrid() {
                     fill
                     className="object-contain"
                     sizes="(max-width: 768px) 100vw, 50vw"
+                    style={{
+                      // Coloured glow on the actual image
+                      filter: isHovered
+                        ? `drop-shadow(0 0 30px ${f.colorGlow}) drop-shadow(0 20px 50px ${f.colorGlow})`
+                        : 'drop-shadow(0 10px 30px rgba(0,0,0,0.6))',
+                      transition: 'filter 0.6s ease',
+                    }}
                   />
                 </div>
+
+                {/* Floor glow sitting under the image */}
+                <div
+                  className="absolute bottom-4 left-1/2 -translate-x-1/2 w-[55%] h-8 rounded-full blur-[28px] pointer-events-none transition-all duration-700"
+                  style={{
+                    backgroundColor: f.color,
+                    opacity:         isHovered ? 0.35 : 0.08,
+                  }}
+                />
               </div>
 
-              {/* Floor glow */}
+              {/* Bottom gradient fade for text legibility */}
               <div
-                className="absolute -bottom-4 left-1/2 -translate-x-1/2 w-[60%] h-12 rounded-full blur-[35px] -z-10 transition-opacity duration-700"
+                className="absolute bottom-0 left-0 right-0 h-40 z-15 pointer-events-none"
                 style={{
-                  backgroundColor: f.colorGlow,
-                  opacity:         isHovered ? 1 : 0.4,
+                  background: 'linear-gradient(to top, #0D0D0D 40%, transparent 100%)',
                 }}
               />
 
-              {/* Bottom details */}
-              <div className="absolute bottom-0 left-0 right-0 p-8 z-20">
-                <div className="flex flex-col gap-1 mb-5">
+              {/* ── Bottom details ── */}
+              <div className="absolute bottom-0 left-0 right-0 p-6 z-20">
+                <div className="flex flex-col gap-1 mb-4">
                   <h3
-                    className="font-headline font-light text-white transition-colors duration-300"
-                    style={{ fontSize: 'clamp(1.2rem, 3vw, 1.8rem)' }}
+                    className="font-headline font-light leading-tight transition-colors duration-300"
+                    style={{
+                      fontSize: 'clamp(1.2rem, 3vw, 1.6rem)',
+                      color:    isHovered ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.7)',
+                    }}
                   >
                     {f.name}
                   </h3>
-                  <p className="text-[9px] uppercase tracking-[0.45em] font-light text-white/30">
+                  <p className="text-[9px] uppercase tracking-[0.45em] font-light text-white/25">
                     {f.sub}
                   </p>
                 </div>
 
                 <div className="flex items-center justify-between">
                   <p
-                    className="font-headline font-light"
-                    style={{ fontSize: '1.4rem', color: isHovered ? f.color : 'rgba(255,255,255,0.4)' }}
+                    className="font-headline font-light transition-colors duration-400"
+                    style={{
+                      fontSize: '1.4rem',
+                      color:    isHovered ? f.color : 'rgba(255,255,255,0.3)',
+                    }}
                   >
                     {f.price}
                   </p>
 
                   <button
                     onClick={(e) => handleAddToCart(f, e)}
-                    className="relative flex items-center gap-2.5 px-6 py-3 text-[9px] uppercase tracking-[0.4em] font-light transition-all duration-300 active:scale-95"
+                    className="relative flex items-center gap-2.5 px-6 py-3 text-[8px] uppercase tracking-[0.4em] font-light transition-all duration-300 active:scale-95"
                     style={{
                       backgroundColor: isHovered ? f.color   : 'transparent',
                       color:           isHovered ? '#0A0A0A' : 'rgba(255,255,255,0.3)',
-                      border:          `1px solid ${isHovered ? f.color : 'rgba(255,255,255,0.12)'}`,
+                      border:          `1px solid ${isHovered ? f.color : 'rgba(255,255,255,0.1)'}`,
                     }}
                   >
                     <ShoppingCart size={11} strokeWidth={1.5} />
@@ -245,12 +262,16 @@ export function FlavourGrid() {
       </div>
 
       {/* ── Bottom CTA ── */}
-      <div className="mt-16 flex flex-col items-center gap-5">
-        <p className="text-white/20 text-[9px] uppercase tracking-[0.6em] font-light">
-          Curated for the discerning palate
-        </p>
+      <div className="mt-20 flex flex-col items-center gap-5">
+        <div className="flex items-center gap-4">
+          <div className="h-px w-12 bg-white/10" />
+          <p className="text-white/20 text-[8px] uppercase tracking-[0.6em] font-light">
+            Curated for the discerning palate
+          </p>
+          <div className="h-px w-12 bg-white/10" />
+        </div>
         <button className="group relative overflow-hidden border border-white/10 text-white/40 hover:text-white px-14 py-4 text-[9px] uppercase tracking-[0.5em] font-light transition-all duration-500">
-          <span className="relative z-10">Explore All varieties</span>
+          <span className="relative z-10">Order All 4</span>
           <div className="absolute inset-0 bg-white/[0.04] -translate-x-full group-hover:translate-x-0 transition-transform duration-500 ease-out" />
         </button>
       </div>
