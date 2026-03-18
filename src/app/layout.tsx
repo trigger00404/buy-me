@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { ParticleBackground } from '@/components/ParticleBackground';
+import { FirebaseClientProvider } from '@/firebase';
 
 export const metadata: Metadata = {
   title: 'Buy Me | Luxury Refreshment. Honest Price.',
@@ -45,13 +46,15 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased bg-[#0A0A0A] text-white overflow-x-hidden selection:bg-white/15 selection:text-white">
-        {/* Floating particle background — fixed, behind everything */}
-        <ParticleBackground />
+        <FirebaseClientProvider>
+          {/* Floating particle background — fixed, behind everything */}
+          <ParticleBackground />
 
-        {/* Content layer */}
-        <div className="relative z-10">
-          {children}
-        </div>
+          {/* Content layer */}
+          <div className="relative z-10">
+            {children}
+          </div>
+        </FirebaseClientProvider>
       </body>
     </html>
   );

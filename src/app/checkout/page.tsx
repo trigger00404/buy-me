@@ -3,8 +3,10 @@
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Check, ShoppingBag, CreditCard, Wallet, Truck } from 'lucide-react';
+import { ArrowLeft, Check, CreditCard, Wallet, Truck } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { useFirestore } from '@/firebase';
 
 const FLAVOUR_DATA = [
   { id: 'golden-hour',    name: 'Golden Hour',    sub: 'Mango Fizz',     price: 49, color: '#F59E0B', image: '/images/tropical-flavour.png', colorGlow: 'rgba(245,158,11,0.12)' },
@@ -19,6 +21,7 @@ type OrderStage  = 'form' | 'payment' | 'confirmed';
 
 export default function CheckoutPage() {
   const router = useRouter();
+  const db = useFirestore();
 
   const [cart,       setCart]       = useState<CartItem[]>([]);
   const [stage,      setStage]      = useState<OrderStage>('form');
@@ -72,12 +75,40 @@ export default function CheckoutPage() {
       return;
     }
     setProcessing(true);
-    // Simulate payment processing
-    setTimeout(() => {
-      setProcessing(false);
-      setStage('confirmed');
-      sessionStorage.removeItem('buyme-cart');
-    }, 2000);
+
+    const orderPayload = {
+      customer: {
+        name,
+        phone,
+        address,
+        city,
+        pincode
+      },
+      items: cartWithData.map(i => ({
+        flavourId: i.id,
+        name: i.flavour!.name,
+        quantity: i.quantity,
+        price: i.flavour!.price
+      })),
+      total,
+      paymentMethod: payMethod,
+      upiId: payMethod === 'upi' ? upiId : null,
+      status: 'confirmed',
+      createdAt: serverTimestamp()
+    };
+
+    // Save to back end
+    addDoc(collection(db, 'orders'), orderPayload)
+      .then(() => {
+        setProcessing(false);
+        setStage('confirmed');
+        sessionStorage.removeItem('buyme-cart');
+      })
+      .catch((err) => {
+        console.error("Order save failed", err);
+        setProcessing(false);
+        alert("Failed to place order. Please try again.");
+      });
   };
 
   // ── Input style helper ──
