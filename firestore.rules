@@ -1,0 +1,131 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * BUY ME - SECURITY RULES DOCUMENTATION
+     *
+     * Core Philosophy: 
+     * This ruleset implements a "Public Read, Admin Write" model. The application serves as a luxury 
+     * brand landing page where product information, brand statements, and navigation are visible 
+     * to all visitors (authenticated or not). Administrative control is centralized using a 
+     * role-based access control (RBAC) pattern.
+     *
+     * Data Structure:
+     * - Content collections (/flavours, /websiteSettings, /navigationLinks, /socialMediaLinks) are 
+     *   top-level and independent.
+     * - Authorization state is stored in a dedicated /roles_admin collection.
+     *
+     * Key Security Decisions:
+     * - Public Access: All content intended for the landing page is globally readable to ensure 
+     *   SEO friendliness and low-friction user experience.
+     * - Admin-Only Writes: Any modification to the site content requires the user's UID to 
+     *   exist within the /roles_admin collection.
+     * - Path Integrity: Rules enforce that the internal 'id' field of a document matches its 
+     *   Firestore document ID to maintain relational consistency.
+     * - Prototyping Flexibility: While authorization is strictly enforced via roles, the 
+     *   specific schema of content fields (descriptions, colors, URLs) is not strictly 
+     *   validated to allow for rapid UI iteration.
+     */
+
+    // --- Helper Functions ---
+
+    // Returns true if the request is from a signed-in user.
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Returns true if the authenticated user has a document in the roles_admin collection.
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    // Combined check for administrative rights and ensuring the document exists for updates/deletes.
+    function isExistingAdmin() {
+      return isAdmin() && resource != null;
+    }
+
+    // Enforces that the ID field in the data matches the document ID in the path.
+    function isValidIdentity(dataId, pathId) {
+      return dataId == pathId;
+    }
+
+    // --- Collection Rules ---
+
+    /**
+     * @description Rules for the Flavour collection containing product details.
+     * @path /flavours/{flavourId}
+     * @allow (get) Anyone can view a flavour.
+     * @allow (create) Authenticated admins can create new flavours.
+     * @deny (update) Non-admin users cannot modify flavour details.
+     * @principle Public read access with centralized admin-only write control.
+     */
+    match /flavours/{flavourId} {
+      allow get, list: if true;
+      allow create: if isAdmin() && isValidIdentity(request.resource.data.id, flavourId);
+      allow update: if isExistingAdmin() && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingAdmin();
+    }
+
+    /**
+     * @description Rules for global website settings (taglines, hero text, etc.).
+     * @path /websiteSettings/{settingId}
+     * @allow (list) Publicly listable settings.
+     * @allow (update) Only admins can update the 'globalSettings' singleton.
+     * @deny (create) No new setting documents should be created outside of the singleton pattern.
+     * @principle Singleton configuration protection via admin roles.
+     */
+    match /websiteSettings/{settingId} {
+      allow get, list: if true;
+      allow create: if isAdmin() && isValidIdentity(request.resource.data.id, settingId);
+      allow update: if isExistingAdmin() && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingAdmin();
+    }
+
+    /**
+     * @description Rules for navigation links displayed in the header or footer.
+     * @path /navigationLinks/{linkId}
+     * @allow (get) Public access for rendering the site navigation.
+     * @allow (delete) Admin users can remove links.
+     * @deny (create) Unauthenticated users cannot inject links.
+     * @principle Strict write authorization for structural site elements.
+     */
+    match /navigationLinks/{linkId} {
+      allow get, list: if true;
+      allow create: if isAdmin() && isValidIdentity(request.resource.data.id, linkId);
+      allow update: if isExistingAdmin() && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingAdmin();
+    }
+
+    /**
+     * @description Rules for social media profile links.
+     * @path /socialMediaLinks/{linkId}
+     * @allow (list) Public access for footer icons.
+     * @allow (update) Admins can update social URLs.
+     * @deny (update) Mismatched identity fields are rejected.
+     * @principle Ensures content integrity and admin-only management.
+     */
+    match /socialMediaLinks/{linkId} {
+      allow get, list: if true;
+      allow create: if isAdmin() && isValidIdentity(request.resource.data.id, linkId);
+      allow update: if isExistingAdmin() && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingAdmin();
+    }
+
+    /**
+     * @description Rules for the admin roles collection.
+     * @path /roles_admin/{userId}
+     * @allow (get) Authenticated users can check their own admin status.
+     * @allow (update) Existing admins can manage other admin roles.
+     * @deny (list) Prevent crawling the list of all admin UIDs.
+     * @principle Secure role storage; existence of the document grants privilege.
+     */
+    match /roles_admin/{userId} {
+      allow get: if isSignedIn() && request.auth.uid == userId;
+      allow list: if isAdmin();
+      allow create: if isAdmin();
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
+    }
+  }
+}

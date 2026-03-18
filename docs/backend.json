@@ -1,0 +1,300 @@
+{
+  "entities": {
+    "Flavour": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Flavour",
+      "type": "object",
+      "description": "Represents a distinct sparkling water flavor offered by 'Buy Me', including its visual and descriptive details for the flavour showcase.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Flavour entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the sparkling water flavour (e.g., \"Citrus\", \"Berry\")."
+        },
+        "description": {
+          "type": "string",
+          "description": "A one-line description of the flavour."
+        },
+        "accentColorHex": {
+          "type": "string",
+          "description": "The hexadecimal color code for the deep accent background tint associated with this flavour (e.g., #663619)."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "The URL to the image of the sparkling water can for this flavour.",
+          "format": "uri"
+        },
+        "discoverLinkUrl": {
+          "type": "string",
+          "description": "The URL for the 'Discover →' link associated with this flavour.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "accentColorHex",
+        "imageUrl",
+        "discoverLinkUrl"
+      ]
+    },
+    "WebsiteSetting": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "WebsiteSetting",
+      "type": "object",
+      "description": "Stores global configuration and static content for the 'Buy Me' website, allowing for easy updates of text and links across various sections.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the WebsiteSetting entity (expected to be a singleton, e.g., 'globalSettings')."
+        },
+        "companyName": {
+          "type": "string",
+          "description": "The name of the company or brand (e.g., 'BUY ME')."
+        },
+        "heroTagline": {
+          "type": "string",
+          "description": "The main tagline displayed in the full-screen hero section."
+        },
+        "heroSubtext": {
+          "type": "string",
+          "description": "The subtext displayed below the tagline in the hero section."
+        },
+        "heroExploreButtonText": {
+          "type": "string",
+          "description": "The text for the 'Explore Flavours' button in the hero section."
+        },
+        "heroExploreButtonUrl": {
+          "type": "string",
+          "description": "The URL for the 'Explore Flavours' button in the hero section.",
+          "format": "uri"
+        },
+        "heroOurStoryButtonText": {
+          "type": "string",
+          "description": "The text for the 'Our Story' button in the hero section."
+        },
+        "heroOurStoryButtonUrl": {
+          "type": "string",
+          "description": "The URL for the 'Our Story' button in the hero section.",
+          "format": "uri"
+        },
+        "brandStatementQuote": {
+          "type": "string",
+          "description": "The large editorial quote displayed in the Brand Statement section."
+        },
+        "brandStatementSubline": {
+          "type": "string",
+          "description": "The smaller sub-line text displayed below the quote in the Brand Statement section."
+        },
+        "whyBuyMeFeatures": {
+          "type": "array",
+          "description": "A list of key selling points or features for the 'Why Buy Me Strip' section.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "priceCtaHeading": {
+          "type": "string",
+          "description": "The main heading for the Price Call-to-Action section."
+        },
+        "priceCtaSubtext": {
+          "type": "string",
+          "description": "The subtext showing pricing information in the Price Call-to-Action section."
+        },
+        "priceCtaButtonText": {
+          "type": "string",
+          "description": "The text for the 'Buy Now' button in the Price Call-to-Action section."
+        },
+        "priceCtaButtonUrl": {
+          "type": "string",
+          "description": "The URL for the 'Buy Now' button in the Price Call-to-Action section.",
+          "format": "uri"
+        },
+        "footerCopyrightText": {
+          "type": "string",
+          "description": "The copyright notice displayed in the website footer."
+        }
+      },
+      "required": [
+        "id",
+        "companyName",
+        "heroTagline",
+        "heroSubtext",
+        "heroExploreButtonText",
+        "heroExploreButtonUrl",
+        "heroOurStoryButtonText",
+        "heroOurStoryButtonUrl",
+        "brandStatementQuote",
+        "brandStatementSubline",
+        "whyBuyMeFeatures",
+        "priceCtaHeading",
+        "priceCtaSubtext",
+        "priceCtaButtonText",
+        "priceCtaButtonUrl",
+        "footerCopyrightText"
+      ]
+    },
+    "NavigationLink": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "NavigationLink",
+      "type": "object",
+      "description": "Defines a navigation link used in either the website's main navigation bar or footer, including its label, destination, and display properties.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the NavigationLink entity."
+        },
+        "label": {
+          "type": "string",
+          "description": "The display text for the navigation link (e.g., 'Flavours', 'About')."
+        },
+        "url": {
+          "type": "string",
+          "description": "The URL path or external link that the navigation item points to.",
+          "format": "uri"
+        },
+        "displayOrder": {
+          "type": "number",
+          "description": "The numerical order in which the link should appear relative to other links in its target location."
+        },
+        "isCallToAction": {
+          "type": "boolean",
+          "description": "A flag indicating if this link should be styled as a prominent call-to-action button (e.g., 'Order Now')."
+        },
+        "targetLocation": {
+          "type": "string",
+          "description": "Specifies where the link is displayed (e.g., 'navbar' for the main navigation, 'footer' for the footer section)."
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "url",
+        "displayOrder",
+        "isCallToAction",
+        "targetLocation"
+      ]
+    },
+    "SocialMediaLink": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SocialMediaLink",
+      "type": "object",
+      "description": "Represents a link to a 'Buy Me' social media profile, typically displayed in the footer, providing platform name and URL.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the SocialMediaLink entity."
+        },
+        "platformName": {
+          "type": "string",
+          "description": "The name of the social media platform (e.g., 'Instagram', 'Facebook', 'Twitter')."
+        },
+        "url": {
+          "type": "string",
+          "description": "The full URL to the company's profile on the respective social media platform.",
+          "format": "uri"
+        },
+        "displayOrder": {
+          "type": "number",
+          "description": "The numerical order in which the social media link should appear in the footer."
+        }
+      },
+      "required": [
+        "id",
+        "platformName",
+        "url",
+        "displayOrder"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/flavours/{flavourId}",
+        "definition": {
+          "entityName": "Flavour",
+          "schema": {
+            "$ref": "#/backend/entities/Flavour"
+          },
+          "description": "Stores distinct sparkling water flavour entities, each including visual and descriptive details for the flavour showcase. This collection has public read access for all users and write access restricted to administrators.",
+          "params": [
+            {
+              "name": "flavourId",
+              "description": "The unique identifier for a specific flavour."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/websiteSettings/globalSettings",
+        "definition": {
+          "entityName": "WebsiteSetting",
+          "schema": {
+            "$ref": "#/backend/entities/WebsiteSetting"
+          },
+          "description": "A singleton document storing global configuration and static content for the 'Buy Me' website. It has public read access for all users and write access restricted to administrators.",
+          "params": []
+        }
+      },
+      {
+        "path": "/navigationLinks/{linkId}",
+        "definition": {
+          "entityName": "NavigationLink",
+          "schema": {
+            "$ref": "#/backend/entities/NavigationLink"
+          },
+          "description": "Stores individual navigation link entities used in the website's main navigation bar and footer. This collection has public read access for all users and write access restricted to administrators.",
+          "params": [
+            {
+              "name": "linkId",
+              "description": "The unique identifier for a specific navigation link."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/socialMediaLinks/{linkId}",
+        "definition": {
+          "entityName": "SocialMediaLink",
+          "schema": {
+            "$ref": "#/backend/entities/SocialMediaLink"
+          },
+          "description": "Stores individual social media link entities, typically displayed in the footer. This collection has public read access for all users and write access restricted to administrators.",
+          "params": [
+            {
+              "name": "linkId",
+              "description": "The unique identifier for a specific social media link."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "AdminRole",
+          "schema": {
+            "$ref": "#/backend/entities/AdminRole"
+          },
+          "description": "This collection stores documents whose existence signifies administrative privileges for the associated userId. It's used for Database Access Control (DBAC), enabling granular write access to content collections. The document content itself is often minimal or empty, as only its existence is checked for authorization.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of a user who possesses administrative privileges."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The recommended Firestore structure for the 'Buy Me' luxury landing website prioritizes simplicity, security, and adherence to the core design principles. All primary content entities—Flavours, Website Settings, Navigation Links, and Social Media Links—are stored in top-level, flat collections. This approach ensures Authorization Independence, making security rules robust and easy to debug. \n\n**Authorization Independence:** Each collection (`/flavours`, `/websiteSettings`, `/navigationLinks`, `/socialMediaLinks`) is a root-level collection. This design eliminates any reliance on hierarchical authorization dependencies (`get()` operations to parent documents for authorization context). For instance, access to a 'Flavour' document does not depend on attributes of an imaginary 'parent' website document. All documents within these collections share a homogeneous security posture: public readability. For administrative write operations, authorization relies on a separate `/roles_admin/{userId}` collection. A security rule would check the existence of `request.auth.uid` within this collection to grant write permissions to any content collection, a direct and independent check that doesn't involve traversing content hierarchies.\n\n**QAPs (Rules are not Filters):** The structure inherently supports Querying All Publicly Accessible Documents (QAPs). Since all documents within collections like `/flavours`, `/navigationLinks`, and `/socialMediaLinks` are intended for public display, they all share the same read permission. A client performing a `list` operation on `/flavours` will receive all documents without the need for server-side filtering by security rules, as all documents are equally accessible. The `WebsiteSetting` is a singleton document, making its retrieval direct and simple. This structural segregation of public content ensures that read rules are simple `allow read: true;` (with an additional `if request.auth != null` for authenticated content, if applicable, but not for this public site), thereby preventing rules from acting as filters and improving query efficiency and predictability."
+  }
+}
