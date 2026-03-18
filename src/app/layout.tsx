@@ -45,7 +45,7 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased bg-[#0A0A0A] text-white overflow-x-hidden selection:bg-white/15 selection:text-white">
-        {/* Cinematic Particles — fixed background layer */}
+        {/* Floating particle background — fixed, behind everything */}
         <ParticleBackground />
 
         {/* Content layer */}
