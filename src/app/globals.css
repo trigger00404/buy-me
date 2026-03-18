@@ -33,11 +33,6 @@
 }
 
 @layer base {
-  /* Hide default cursor everywhere */
-  *, *::before, *::after {
-    cursor: none !important;
-  }
-
   /* Restore cursor for touch devices where hover isn't supported */
   @media (hover: none) {
     *, *::before, *::after {
