@@ -12,18 +12,23 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import type { CartItem } from '@/components/CartDrawer';
 
 const COLLECTION_ITEMS = [
-  { id: 'mango', name: 'Golden Hour', price: '₹45', imageId: 'flavour-mango' },
-  { id: 'blueberry', name: 'Midnight Berry', price: '₹45', imageId: 'flavour-blueberry' },
-  { id: 'lime', name: 'The Edge', price: '₹45', imageId: 'flavour-lime' },
-  { id: 'rose', name: 'First Bloom', price: '₹45', imageId: 'flavour-rose' },
+  { id: 'golden-hour', name: 'Golden Hour', price: '₹45', imageId: 'tropical-flavour' },
+  { id: 'midnight-berry', name: 'Midnight Berry', price: '₹45', imageId: 'berry-flavour' },
+  { id: 'the-edge', name: 'The Edge', price: '₹45', imageId: 'citrus-flavour' },
+  { id: 'first-bloom', name: 'First Bloom', price: '₹45', imageId: 'mint-flavour' },
 ];
 
-export function PriceCTA() {
+interface PriceCTAProps {
+  cart: CartItem[];
+  onAddToCart: (id: string) => void;
+}
+
+export function PriceCTA({ cart, onAddToCart }: PriceCTAProps) {
   return (
     <section id="buy" className="relative py-48 md:py-80 flex flex-col items-center text-center px-6 overflow-hidden">
-      {/* Visual embellishment */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-px h-32 bg-gradient-to-b from-transparent to-white/20"></div>
       
       <ScrollReveal className="max-w-4xl relative z-10">
@@ -51,6 +56,8 @@ export function PriceCTA() {
               <div className="p-8 space-y-12">
                 {COLLECTION_ITEMS.map((item) => {
                   const img = PlaceHolderImages.find(p => p.id === item.imageId);
+                  const count = cart.find(i => i.id === item.id)?.quantity || 0;
+                  
                   return (
                     <div key={item.id} className="flex items-center gap-6 group">
                       <div className="relative w-24 h-32 bg-white/5 flex-shrink-0">
@@ -63,11 +70,19 @@ export function PriceCTA() {
                             data-ai-hint={img.imageHint}
                           />
                         )}
+                        {count > 0 && (
+                          <div className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-white text-black flex items-center justify-center text-[10px] font-bold">
+                            {count}
+                          </div>
+                        )}
                       </div>
                       <div className="flex-1 text-left">
                         <h4 className="font-headline text-xl mb-1 tracking-wider">{item.name}</h4>
                         <p className="text-white/40 text-[10px] uppercase tracking-widest mb-4">{item.price}</p>
-                        <button className="text-[9px] uppercase tracking-[0.3em] border-b border-white/20 pb-1 hover:border-white transition-colors">
+                        <button 
+                          onClick={() => onAddToCart(item.id)}
+                          className="text-[9px] uppercase tracking-[0.3em] border-b border-white/20 pb-1 hover:border-white transition-colors"
+                        >
                           Add to collection
                         </button>
                       </div>
@@ -76,16 +91,15 @@ export function PriceCTA() {
                 })}
               </div>
               <div className="p-8 border-t border-white/5 mt-auto">
-                <Button className="w-full bg-white text-black rounded-none h-14 text-[10px] uppercase tracking-[0.45em] font-bold">
+                <button className="w-full bg-white text-black rounded-none h-14 text-[9px] uppercase tracking-[0.45em] font-bold">
                   Checkout — All Curations
-                </Button>
+                </button>
               </div>
             </SheetContent>
           </Sheet>
         </div>
       </ScrollReveal>
 
-      {/* Background decoration */}
       <div className="absolute bottom-[-10%] left-[-10%] w-[40%] aspect-square bg-white/[0.02] rounded-full blur-[100px]"></div>
       <div className="absolute top-[10%] right-[-5%] w-[30%] aspect-square bg-white/[0.01] rounded-full blur-[80px]"></div>
     </section>

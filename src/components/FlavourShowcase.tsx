@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import { ShoppingCart, ArrowRight } from 'lucide-react';
+import type { CartItem } from '@/components/CartDrawer';
 
 const FLAVOURS = [
   {
@@ -72,18 +73,22 @@ const FLAVOURS = [
   },
 ];
 
-export function FlavourShowcase() {
-  const [active,       setActive]       = useState(0);
-  const [animating,    setAnimating]    = useState(false);
-  const [cart,         setCart]         = useState<string[]>([]);
-  const [toastMsg,     setToastMsg]     = useState('');
-  const [toastVisible, setToastVisible] = useState(false);
-  const [detailOpen,   setDetailOpen]   = useState(false);
-  const intervalRef = useRef<NodeJS.Timeout>(null);
-  const canRef      = useRef<HTMLDivElement>(null);
+interface FlavourShowcaseProps {
+  cart: CartItem[];
+  onAddToCart: (id: string) => void;
+}
 
-  const current            = FLAVOURS[active];
-  const cartCountForActive = cart.filter(id => id === current.id).length;
+export function FlavourShowcase({ cart, onAddToCart }: FlavourShowcaseProps) {
+  const [active, setActive] = useState(0);
+  const [animating, setAnimating] = useState(false);
+  const [toastMsg, setToastMsg] = useState('');
+  const [toastVisible, setToastVisible] = useState(false);
+  const [detailOpen, setDetailOpen] = useState(false);
+  const intervalRef = useRef<NodeJS.Timeout>(null);
+  const canRef = useRef<HTMLDivElement>(null);
+
+  const current = FLAVOURS[active];
+  const cartCountForActive = cart.find(i => i.id === current.id)?.quantity || 0;
 
   useEffect(() => {
     intervalRef.current = setInterval(() => {
@@ -95,7 +100,7 @@ export function FlavourShowcase() {
   useEffect(() => {
     const handleMouse = (e: MouseEvent) => {
       if (!canRef.current) return;
-      const x = (e.clientX / window.innerWidth  - 0.5) * 18;
+      const x = (e.clientX / window.innerWidth - 0.5) * 18;
       const y = (e.clientY / window.innerHeight - 0.5) * 12;
       canRef.current.style.transform = `translate(${x}px, ${y}px)`;
     };
@@ -125,13 +130,9 @@ export function FlavourShowcase() {
     }, 5000);
   };
 
-  const handleAddToCart = () => {
-    setCart(prev => [...prev, current.id]);
+  const handleAdd = () => {
+    onAddToCart(current.id);
     showToast(`${current.name} added to cart ✓`);
-  };
-
-  const handleDiscover = () => {
-    setDetailOpen(prev => !prev);
   };
 
   return (
@@ -164,30 +165,13 @@ export function FlavourShowcase() {
       `}</style>
       <div className="absolute inset-0 z-0 transition-all duration-1000 ease-out" style={{ background: current.bg }} />
       <div className="relative z-10 flex items-center justify-between px-8 md:px-20 pt-32 pb-8">
-        <p className="text-[8px] uppercase tracking-[0.7em] text-white/20 font-light">Our Collection</p>
+        <p className="text-[8px] uppercase tracking-[0.7em] text-white/20 font-light text-left">Our Collection</p>
         <div className="flex items-center gap-4">
-          {cart.length > 0 && (
-            <div className="flex items-center gap-2">
-              <div className="flex -space-x-1">
-                {[...new Set(cart)].slice(0, 3).map((id, i) => {
-                  const f = FLAVOURS.find(fl => fl.id === id);
-                  return (
-                    <div key={i} className="w-6 h-6 rounded-full border border-[#0A0A0A] flex items-center justify-center text-xs bg-white/10 overflow-hidden relative">
-                       <div className="relative w-4 h-4">
-                        <Image src={f?.image || ''} alt="" fill className="object-contain" />
-                       </div>
-                    </div>
-                  );
-                })}
-              </div>
-              <p className="text-[8px] text-white/25 uppercase tracking-widest font-light">{cart.length} in cart</p>
-            </div>
-          )}
           <p className="text-[8px] uppercase tracking-[0.5em] text-white/15 font-light">{active + 1} / {FLAVOURS.length}</p>
         </div>
       </div>
       <div className="relative z-10 flex-1 grid grid-cols-1 md:grid-cols-2 items-center gap-0 px-8 md:px-20 pb-8">
-        <div className="flex flex-col justify-center order-2 md:order-1 mt-10 md:mt-0">
+        <div className="flex flex-col justify-center order-2 md:order-1 mt-10 md:mt-0 text-left">
           <div key={`num-${active}`} className="label-reveal text-[10px] uppercase tracking-[0.6em] font-light mb-6" style={{ color: current.color, opacity: 0.6 }}>No. {current.number}</div>
           <h2 key={`name-${active}`} className="text-reveal font-headline font-extralight tracking-[-0.02em] leading-[0.95] mb-3" style={{ fontSize: 'clamp(3rem, 8vw, 7rem)', opacity: 0 }}>{current.name}</h2>
           <p key={`sub-${active}`} className="text-reveal font-headline italic font-light text-white/30 mb-8" style={{ fontSize: 'clamp(1.1rem, 2.5vw, 1.8rem)', opacity: 0, animationDelay: '80ms' }}>{current.sub}</p>
@@ -196,12 +180,12 @@ export function FlavourShowcase() {
           <p key={`price-${active}`} className="text-reveal font-headline font-light mb-6" style={{ fontSize: '2rem', color: current.color, opacity: 0, animationDelay: '170ms' }}>{current.price}<span className="text-white/20 text-sm font-light ml-2 tracking-widest">per can</span></p>
           <div key={`note-${active}`} className="label-reveal inline-flex self-start border text-[9px] uppercase tracking-[0.45em] font-light px-5 py-2.5 mb-10" style={{ borderColor: current.colorBorder, color: current.color, opacity: 0, animationDelay: '200ms' }}>{current.note}</div>
           <div key={`cta-${active}`} className="text-reveal flex flex-col sm:flex-row gap-4" style={{ opacity: 0, animationDelay: '260ms' }}>
-            <button onClick={handleAddToCart} className="group relative overflow-hidden flex items-center justify-center gap-2.5 px-10 py-4 text-[9px] uppercase tracking-[0.45em] font-light transition-all duration-300 hover:opacity-85 active:scale-[0.97]" style={{ backgroundColor: current.color, color: '#0A0A0A' }}>
+            <button onClick={handleAdd} className="group relative overflow-hidden flex items-center justify-center gap-2.5 px-10 py-4 text-[9px] uppercase tracking-[0.45em] font-light transition-all duration-300 hover:opacity-85 active:scale-[0.97]" style={{ backgroundColor: current.color, color: '#0A0A0A' }}>
               <ShoppingCart size={12} strokeWidth={1.5} />
               <span>Add to Cart</span>
               {cartCountForActive > 0 && <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full text-[7px] flex items-center justify-center font-bold" style={{ backgroundColor: '#0A0A0A', color: current.color }}>{cartCountForActive}</span>}
             </button>
-            <button onClick={handleDiscover} className="group flex items-center justify-center gap-2.5 px-10 py-4 text-[9px] uppercase tracking-[0.45em] font-light border transition-all duration-300 hover:bg-white/[0.04] active:scale-[0.97]" style={{ borderColor: detailOpen ? current.color : current.colorBorder, color: detailOpen ? current.color : 'rgba(255,255,255,0.45)' }}>
+            <button onClick={() => setDetailOpen(!detailOpen)} className="group flex items-center justify-center gap-2.5 px-10 py-4 text-[9px] uppercase tracking-[0.45em] font-light border transition-all duration-300 hover:bg-white/[0.04] active:scale-[0.97]" style={{ borderColor: detailOpen ? current.color : current.colorBorder, color: detailOpen ? current.color : 'rgba(255,255,255,0.45)' }}>
               <span>{detailOpen ? 'Close Details' : 'Discover More'}</span>
               <ArrowRight size={12} strokeWidth={1.5} className="transition-transform duration-300" style={{ transform: detailOpen ? 'rotate(90deg)' : 'translateX(0px)' }} />
             </button>

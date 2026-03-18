@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import { ShoppingCart } from 'lucide-react';
+import type { CartItem } from '@/components/CartDrawer';
 
 const FLAVOURS = [
   {
@@ -52,10 +53,15 @@ const FLAVOURS = [
   },
 ];
 
-export function FlavourGrid() {
-  const [hoveredId,    setHoveredId]    = useState<string | null>(null);
-  const [cart,         setCart]         = useState<string[]>([]);
-  const [toastMsg,     setToastMsg]     = useState('');
+interface FlavourGridProps {
+  cart: CartItem[];
+  onAddToCart: (id: string) => void;
+  onOrderAll: () => void;
+}
+
+export function FlavourGrid({ cart, onAddToCart, onOrderAll }: FlavourGridProps) {
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [toastMsg, setToastMsg] = useState('');
   const [toastVisible, setToastVisible] = useState(false);
 
   const showToast = (msg: string) => {
@@ -64,30 +70,11 @@ export function FlavourGrid() {
     setTimeout(() => setToastVisible(false), 2500);
   };
 
-  const handleAddToCart = (f: typeof FLAVOURS[0], e: React.MouseEvent) => {
+  const handleAdd = (f: typeof FLAVOURS[0], e: React.MouseEvent) => {
     e.stopPropagation();
-    setCart(prev => [...prev, f.id]);
+    onAddToCart(f.id);
     showToast(`${f.name} added to cart ✓`);
   };
-
-  const handleOrderAll = () => {
-    // Add all 4 flavours to cart
-    setCart(prev => [
-      ...prev,
-      'golden-hour',
-      'midnight-berry',
-      'the-edge',
-      'first-bloom',
-    ]);
-    showToast('All 4 flavours added to cart ✓');
-    // Scroll to buy/PriceCTA section after short delay
-    setTimeout(() => {
-      const el = document.getElementById('buy');
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
-    }, 600);
-  };
-
-  const totalInCart = cart.length;
 
   return (
     <section id="all-flavours" className="relative w-full bg-[#0A0A0A] px-6 md:px-16 py-24">
@@ -113,20 +100,19 @@ export function FlavourGrid() {
       `}</style>
 
       <div className="flex items-end justify-between mb-16">
-        <div>
+        <div className="text-left">
           <p className="text-[8px] uppercase tracking-[0.7em] text-white/20 font-light mb-3">All Varieties</p>
           <h2 className="font-headline font-extralight text-white/80 leading-none" style={{ fontSize: 'clamp(2rem, 5vw, 4rem)' }}>The Collection</h2>
         </div>
         <div className="text-right hidden md:block">
           <p className="font-headline italic text-white/20 font-light" style={{ fontSize: '1.2rem' }}>4 flavours · 250ml · ₹49 each</p>
-          {totalInCart > 0 && <p className="text-[8px] uppercase tracking-[0.4em] text-white/30 font-light mt-1">{totalInCart} can{totalInCart > 1 ? 's' : ''} in cart</p>}
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6 max-w-5xl mx-auto">
         {FLAVOURS.map((f, i) => {
           const isHovered = hoveredId === f.id;
-          const cartCount = cart.filter(id => id === f.id).length;
+          const cartCount = cart.find(item => item.id === f.id)?.quantity || 0;
 
           return (
             <div key={f.id} className="grid-card group relative overflow-hidden" style={{ animationDelay: `${i * 80}ms`, aspectRatio: '3/4', border: `1px solid ${isHovered ? f.colorBorder : 'rgba(255,255,255,0.06)'}`, background: isHovered ? `linear-gradient(160deg, ${f.color}10 0%, ${f.color}05 60%, #0D0D0D 100%)` : '#0D0D0D', transition: 'border-color 0.5s ease, background 0.6s ease', cursor: 'pointer' }} onMouseEnter={() => setHoveredId(f.id)} onMouseLeave={() => setHoveredId(null)}>
@@ -142,14 +128,14 @@ export function FlavourGrid() {
                 <div className="absolute bottom-4 left-1/2 -translate-x-1/2 w-[55%] h-8 rounded-full blur-[28px] pointer-events-none transition-all duration-700" style={{ backgroundColor: f.color, opacity: isHovered ? 0.35 : 0.08 }} />
               </div>
               <div className="absolute bottom-0 left-0 right-0 h-40 z-[15] pointer-events-none" style={{ background: 'linear-gradient(to top, #0D0D0D 40%, transparent 100%)' }} />
-              <div className="absolute bottom-0 left-0 right-0 p-6 z-20">
+              <div className="absolute bottom-0 left-0 right-0 p-6 z-20 text-left">
                 <div className="flex flex-col gap-1 mb-4">
                   <h3 className="font-headline font-light leading-tight transition-colors duration-300" style={{ fontSize: 'clamp(1.2rem, 3vw, 1.6rem)', color: isHovered ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.7)' }}>{f.name}</h3>
                   <p className="text-[9px] uppercase tracking-[0.45em] font-light text-white/25">{f.sub}</p>
                 </div>
                 <div className="flex items-center justify-between">
                   <p className="font-headline font-light transition-colors duration-400" style={{ fontSize: '1.4rem', color: isHovered ? f.color : 'rgba(255,255,255,0.3)' }}>{f.price}</p>
-                  <button onClick={(e) => handleAddToCart(f, e)} className="relative flex items-center gap-2.5 px-6 py-3 text-[8px] uppercase tracking-[0.4em] font-light transition-all duration-300 active:scale-95" style={{ backgroundColor: isHovered ? f.color : 'transparent', color: isHovered ? '#0A0A0A' : 'rgba(255,255,255,0.3)', border: `1px solid ${isHovered ? f.color : 'rgba(255,255,255,0.1)'}` }}>
+                  <button onClick={(e) => handleAdd(f, e)} className="relative flex items-center gap-2.5 px-6 py-3 text-[8px] uppercase tracking-[0.4em] font-light transition-all duration-300 active:scale-95" style={{ backgroundColor: isHovered ? f.color : 'transparent', color: isHovered ? '#0A0A0A' : 'rgba(255,255,255,0.3)', border: `1px solid ${isHovered ? f.color : 'rgba(255,255,255,0.1)'}` }}>
                     <ShoppingCart size={11} strokeWidth={1.5} />
                     <span>Add</span>
                   </button>
@@ -166,7 +152,7 @@ export function FlavourGrid() {
           <p className="text-white/20 text-[8px] uppercase tracking-[0.6em] font-light">Curated for the discerning palate</p>
           <div className="h-px w-12 bg-white/10" />
         </div>
-        <button onClick={handleOrderAll} className="group relative overflow-hidden border border-white/15 text-white/50 hover:text-black px-14 py-4 text-[9px] uppercase tracking-[0.5em] font-light transition-all duration-500 active:scale-[0.97]">
+        <button onClick={() => { onOrderAll(); showToast('All flavours added ✓'); }} className="group relative overflow-hidden border border-white/15 text-white/50 hover:text-black px-14 py-4 text-[9px] uppercase tracking-[0.5em] font-light transition-all duration-500 active:scale-[0.97]">
           <span className="relative z-10 transition-colors duration-300 group-hover:text-black">Order All 4 — ₹196</span>
           <div className="absolute inset-0 bg-white -translate-x-full group-hover:translate-x-0 transition-transform duration-500 ease-out" />
         </button>
