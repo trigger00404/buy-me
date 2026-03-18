@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import { ShoppingCart, ArrowRight } from 'lucide-react';
 
@@ -16,7 +17,7 @@ const FLAVOURS = [
     colorGlow:   'rgba(245, 158, 11, 0.15)',
     colorBorder: 'rgba(245, 158, 11, 0.2)',
     bg:          'radial-gradient(ellipse 60% 70% at 60% 50%, rgba(245,158,11,0.07) 0%, transparent 100%)',
-    emoji:       '🥭',
+    image:       '/images/tropical-flavour.png',
     number:      '01',
     volume:      '250ml',
     ingredients: ['Alphonso Mango Extract', 'Saffron Essence', 'Carbonated Water', 'Natural Flavours'],
@@ -32,7 +33,7 @@ const FLAVOURS = [
     colorGlow:   'rgba(124, 58, 237, 0.15)',
     colorBorder: 'rgba(124, 58, 237, 0.2)',
     bg:          'radial-gradient(ellipse 60% 70% at 60% 50%, rgba(124,58,237,0.07) 0%, transparent 100%)',
-    emoji:       '🫐',
+    image:       '/images/berry-flavour.png',
     number:      '02',
     volume:      '250ml',
     ingredients: ['Wild Blueberry Extract', 'Blackcurrant Essence', 'Carbonated Water', 'Natural Flavours'],
@@ -48,7 +49,7 @@ const FLAVOURS = [
     colorGlow:   'rgba(16, 185, 129, 0.15)',
     colorBorder: 'rgba(16, 185, 129, 0.2)',
     bg:          'radial-gradient(ellipse 60% 70% at 60% 50%, rgba(16,185,129,0.07) 0%, transparent 100%)',
-    emoji:       '🍋',
+    image:       '/images/citrus-flavour.png',
     number:      '03',
     volume:      '250ml',
     ingredients: ['Persian Lime Extract', 'Sea Salt', 'Carbonated Water', 'Natural Flavours'],
@@ -64,7 +65,7 @@ const FLAVOURS = [
     colorGlow:   'rgba(244, 63, 94, 0.15)',
     colorBorder: 'rgba(244, 63, 94, 0.2)',
     bg:          'radial-gradient(ellipse 60% 70% at 60% 50%, rgba(244,63,94,0.07) 0%, transparent 100%)',
-    emoji:       '🌸',
+    image:       '/images/mint-flavour.png',
     number:      '04',
     volume:      '250ml',
     ingredients: ['Damask Rose Water', 'Lychee Extract', 'Carbonated Water', 'Natural Flavours'],
@@ -92,7 +93,7 @@ export function FlavourShowcase() {
     return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
   }, []);
 
-  // Mouse parallax
+  // Mouse parallax on can
   useEffect(() => {
     const handleMouse = (e: MouseEvent) => {
       if (!canRef.current) return;
@@ -183,14 +184,19 @@ export function FlavourShowcase() {
           {cart.length > 0 && (
             <div className="flex items-center gap-2">
               <div className="flex -space-x-1">
-                {[...new Set(cart)].slice(0, 3).map((id, i) => (
-                  <div
-                    key={i}
-                    className="w-6 h-6 rounded-full border border-[#0A0A0A] flex items-center justify-center text-xs bg-white/10"
-                  >
-                    {FLAVOURS.find(f => f.id === id)?.emoji}
-                  </div>
-                ))}
+                {[...new Set(cart)].slice(0, 3).map((id, i) => {
+                  const f = FLAVOURS.find(fl => fl.id === id);
+                  return (
+                    <div
+                      key={i}
+                      className="w-6 h-6 rounded-full border border-[#0A0A0A] flex items-center justify-center text-xs bg-white/10 overflow-hidden relative"
+                    >
+                       <div className="relative w-4 h-4">
+                        <Image src={f?.image || ''} alt="" fill className="object-contain" />
+                       </div>
+                    </div>
+                  );
+                })}
               </div>
               <p className="text-[8px] text-white/25 uppercase tracking-widest font-light">
                 {cart.length} in cart
@@ -393,64 +399,15 @@ export function FlavourShowcase() {
             }}
           >
             <div className="can-float relative w-[200px] h-[340px] md:w-[260px] md:h-[430px]">
-              <div
-                className="w-full h-full flex flex-col items-center justify-center relative overflow-hidden"
+               <Image
+                src={current.image}
+                alt={current.name}
+                fill
+                className="object-contain p-6"
                 style={{
-                  borderRadius: '36px',
-                  background:   `linear-gradient(160deg, ${current.color}22 0%, ${current.color}0A 55%, transparent 100%)`,
-                  border:       `1px solid ${current.colorBorder}`,
+                  filter: `drop-shadow(0 30px 60px ${current.colorGlow})`,
                 }}
-              >
-                <div
-                  className="absolute top-0 left-0 right-0 h-14 rounded-t-[36px]"
-                  style={{ background: `linear-gradient(to bottom, ${current.color}18, transparent)` }}
-                />
-
-                <div className="flex flex-col items-center gap-4 px-6 relative z-10">
-                  <span
-                    style={{
-                      fontSize: '4.5rem',
-                      lineHeight: 1,
-                      filter: 'drop-shadow(0 0 24px rgba(255,255,255,0.08))',
-                    }}
-                  >
-                    {current.emoji}
-                  </span>
-
-                  <div
-                    className="w-10 h-px"
-                    style={{ backgroundColor: current.color, opacity: 0.25 }}
-                  />
-
-                  <div className="text-center">
-                    <p
-                      className="font-headline font-light leading-tight mb-1"
-                      style={{ color: current.color, fontSize: '1rem', opacity: 0.85 }}
-                    >
-                      {current.name}
-                    </p>
-                    <p
-                      className="text-[7px] uppercase tracking-[0.55em] font-light"
-                      style={{ color: current.color, opacity: 0.35 }}
-                    >
-                      Buy Me · Sparkling
-                    </p>
-                  </div>
-                </div>
-
-                <div
-                  className="absolute bottom-0 left-0 right-0 h-12 rounded-b-[36px]"
-                  style={{ background: `linear-gradient(to top, ${current.color}12, transparent)` }}
-                />
-                <div
-                  className="absolute top-[8%] left-0 w-[1px] h-[75%]"
-                  style={{ background: `linear-gradient(to bottom, transparent, ${current.color}35, transparent)` }}
-                />
-                <div
-                  className="absolute top-[8%] right-0 w-[1px] h-[75%]"
-                  style={{ background: `linear-gradient(to bottom, transparent, ${current.color}18, transparent)` }}
-                />
-              </div>
+              />
               <div
                 className="absolute -bottom-6 left-1/2 -translate-x-1/2 w-[75%] h-16 rounded-full blur-[45px] -z-10 transition-all duration-1000"
                 style={{ backgroundColor: current.colorGlow }}
