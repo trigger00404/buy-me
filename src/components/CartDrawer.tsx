@@ -85,8 +85,7 @@ export function CartDrawer({ open, onClose, cart, onUpdate, onClear }: CartDrawe
     onClose();
     // Save cart to sessionStorage for checkout page
     sessionStorage.setItem('buyme-cart', JSON.stringify(cart));
-    // In a real app we'd redirect to /checkout, here we just show a toast or message
-    alert('Proceeding to checkout with ' + cartWithData.length + ' items.');
+    router.push('/checkout');
   };
 
   return (
