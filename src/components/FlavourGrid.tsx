@@ -179,7 +179,7 @@ export function FlavourGrid() {
                     className="object-contain"
                     sizes="(max-width: 768px) 100vw, 50vw"
                     style={{
-                      // Coloured glow on the actual image
+                      // ✨ Coloured glow on the actual image
                       filter: isHovered
                         ? `drop-shadow(0 0 30px ${f.colorGlow}) drop-shadow(0 20px 50px ${f.colorGlow})`
                         : 'drop-shadow(0 10px 30px rgba(0,0,0,0.6))',
@@ -188,7 +188,7 @@ export function FlavourGrid() {
                   />
                 </div>
 
-                {/* Floor glow sitting under the image */}
+                {/* Floor glow — sits under the image */}
                 <div
                   className="absolute bottom-4 left-1/2 -translate-x-1/2 w-[55%] h-8 rounded-full blur-[28px] pointer-events-none transition-all duration-700"
                   style={{
