@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { CursorFollower } from '@/components/CursorFollower';
+import { ParticleBackground } from '@/components/ParticleBackground';
 
 export const metadata: Metadata = {
   title: 'Buy Me | Luxury Refreshment. Honest Price.',
@@ -41,9 +42,16 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased bg-[#0A0A0A] text-white overflow-x-hidden selection:bg-white/15 selection:text-white">
-        {/* Cursor — client only, no hydration conflict */}
+        {/* Cinematic Particles — fixed background layer */}
+        <ParticleBackground />
+
+        {/* Custom Cursor — client only, no hydration conflict */}
         <CursorFollower />
-        {children}
+
+        {/* Content layer */}
+        <div className="relative z-10">
+          {children}
+        </div>
       </body>
     </html>
   );
