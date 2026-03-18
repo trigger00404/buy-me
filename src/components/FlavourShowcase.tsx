@@ -85,7 +85,6 @@ export function FlavourShowcase() {
   const current            = FLAVOURS[active];
   const cartCountForActive = cart.filter(id => id === current.id).length;
 
-  // Auto-cycle
   useEffect(() => {
     intervalRef.current = setInterval(() => {
       handleGoTo((prev: number) => (prev + 1) % FLAVOURS.length);
@@ -93,7 +92,6 @@ export function FlavourShowcase() {
     return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
   }, []);
 
-  // Mouse parallax on can
   useEffect(() => {
     const handleMouse = (e: MouseEvent) => {
       if (!canRef.current) return;
@@ -137,10 +135,7 @@ export function FlavourShowcase() {
   };
 
   return (
-    <section
-      id="flavours"
-      className="relative w-full min-h-screen flex flex-col overflow-hidden bg-[#0A0A0A]"
-    >
+    <section id="flavours" className="relative w-full min-h-screen flex flex-col overflow-hidden bg-[#0A0A0A]">
       <style>{`
         @keyframes canFloat {
           0%, 100% { transform: translateY(0px); }
@@ -167,30 +162,17 @@ export function FlavourShowcase() {
         .label-reveal { animation: fadeSlideDown 0.5s cubic-bezier(0.22,1,0.36,1) forwards; }
         .detail-reveal{ animation: detailReveal 0.4s cubic-bezier(0.22,1,0.36,1) forwards; }
       `}</style>
-
-      {/* ── Background glow ── */}
-      <div
-        className="absolute inset-0 z-0 transition-all duration-1000 ease-out"
-        style={{ background: current.bg }}
-      />
-
-      {/* ── Header ── */}
+      <div className="absolute inset-0 z-0 transition-all duration-1000 ease-out" style={{ background: current.bg }} />
       <div className="relative z-10 flex items-center justify-between px-8 md:px-20 pt-32 pb-8">
-        <p className="text-[8px] uppercase tracking-[0.7em] text-white/20 font-light">
-          Our Collection
-        </p>
+        <p className="text-[8px] uppercase tracking-[0.7em] text-white/20 font-light">Our Collection</p>
         <div className="flex items-center gap-4">
-          {/* Mini cart preview */}
           {cart.length > 0 && (
             <div className="flex items-center gap-2">
               <div className="flex -space-x-1">
                 {[...new Set(cart)].slice(0, 3).map((id, i) => {
                   const f = FLAVOURS.find(fl => fl.id === id);
                   return (
-                    <div
-                      key={i}
-                      className="w-6 h-6 rounded-full border border-[#0A0A0A] flex items-center justify-center text-xs bg-white/10 overflow-hidden relative"
-                    >
+                    <div key={i} className="w-6 h-6 rounded-full border border-[#0A0A0A] flex items-center justify-center text-xs bg-white/10 overflow-hidden relative">
                        <div className="relative w-4 h-4">
                         <Image src={f?.image || ''} alt="" fill className="object-contain" />
                        </div>
@@ -198,290 +180,84 @@ export function FlavourShowcase() {
                   );
                 })}
               </div>
-              <p className="text-[8px] text-white/25 uppercase tracking-widest font-light">
-                {cart.length} in cart
-              </p>
+              <p className="text-[8px] text-white/25 uppercase tracking-widest font-light">{cart.length} in cart</p>
             </div>
           )}
-          <p className="text-[8px] uppercase tracking-[0.5em] text-white/15 font-light">
-            {active + 1} / {FLAVOURS.length}
-          </p>
+          <p className="text-[8px] uppercase tracking-[0.5em] text-white/15 font-light">{active + 1} / {FLAVOURS.length}</p>
         </div>
       </div>
-
-      {/* ── Main content grid ── */}
       <div className="relative z-10 flex-1 grid grid-cols-1 md:grid-cols-2 items-center gap-0 px-8 md:px-20 pb-8">
-
-        {/* LEFT — text content */}
         <div className="flex flex-col justify-center order-2 md:order-1 mt-10 md:mt-0">
-
-          <div
-            key={`num-${active}`}
-            className="label-reveal text-[10px] uppercase tracking-[0.6em] font-light mb-6"
-            style={{ color: current.color, opacity: 0.6 }}
-          >
-            No. {current.number}
-          </div>
-
-          <h2
-            key={`name-${active}`}
-            className="text-reveal font-headline font-extralight tracking-[-0.02em] leading-[0.95] mb-3"
-            style={{ fontSize: 'clamp(3rem, 8vw, 7rem)', opacity: 0 }}
-          >
-            {current.name}
-          </h2>
-
-          <p
-            key={`sub-${active}`}
-            className="text-reveal font-headline italic font-light text-white/30 mb-8"
-            style={{ fontSize: 'clamp(1.1rem, 2.5vw, 1.8rem)', opacity: 0, animationDelay: '80ms' }}
-          >
-            {current.sub}
-          </p>
-
-          <div
-            className="h-px mb-8 transition-colors duration-1000"
-            style={{ width: '60px', backgroundColor: current.color, opacity: 0.3 }}
-          />
-
-          <p
-            key={`desc-${active}`}
-            className="text-reveal text-white/40 font-light leading-[1.85] max-w-sm mb-6 text-sm md:text-base"
-            style={{ opacity: 0, animationDelay: '140ms' }}
-          >
-            {current.description}
-          </p>
-
-          <p
-            key={`price-${active}`}
-            className="text-reveal font-headline font-light mb-6"
-            style={{ fontSize: '2rem', color: current.color, opacity: 0, animationDelay: '170ms' }}
-          >
-            {current.price}
-            <span className="text-white/20 text-sm font-light ml-2 tracking-widest">per can</span>
-          </p>
-
-          <div
-            key={`note-${active}`}
-            className="label-reveal inline-flex self-start border text-[9px] uppercase tracking-[0.45em] font-light px-5 py-2.5 mb-10"
-            style={{ borderColor: current.colorBorder, color: current.color, opacity: 0, animationDelay: '200ms' }}
-          >
-            {current.note}
-          </div>
-
-          {/* CTA Buttons */}
-          <div
-            key={`cta-${active}`}
-            className="text-reveal flex flex-col sm:flex-row gap-4"
-            style={{ opacity: 0, animationDelay: '260ms' }}
-          >
-            <button
-              onClick={handleAddToCart}
-              className="group relative overflow-hidden flex items-center justify-center gap-2.5 px-10 py-4 text-[9px] uppercase tracking-[0.45em] font-light transition-all duration-300 hover:opacity-85 active:scale-[0.97]"
-              style={{ backgroundColor: current.color, color: '#0A0A0A' }}
-            >
+          <div key={`num-${active}`} className="label-reveal text-[10px] uppercase tracking-[0.6em] font-light mb-6" style={{ color: current.color, opacity: 0.6 }}>No. {current.number}</div>
+          <h2 key={`name-${active}`} className="text-reveal font-headline font-extralight tracking-[-0.02em] leading-[0.95] mb-3" style={{ fontSize: 'clamp(3rem, 8vw, 7rem)', opacity: 0 }}>{current.name}</h2>
+          <p key={`sub-${active}`} className="text-reveal font-headline italic font-light text-white/30 mb-8" style={{ fontSize: 'clamp(1.1rem, 2.5vw, 1.8rem)', opacity: 0, animationDelay: '80ms' }}>{current.sub}</p>
+          <div className="h-px mb-8 transition-colors duration-1000" style={{ width: '60px', backgroundColor: current.color, opacity: 0.3 }} />
+          <p key={`desc-${active}`} className="text-reveal text-white/40 font-light leading-[1.85] max-w-sm mb-6 text-sm md:text-base" style={{ opacity: 0, animationDelay: '140ms' }}>{current.description}</p>
+          <p key={`price-${active}`} className="text-reveal font-headline font-light mb-6" style={{ fontSize: '2rem', color: current.color, opacity: 0, animationDelay: '170ms' }}>{current.price}<span className="text-white/20 text-sm font-light ml-2 tracking-widest">per can</span></p>
+          <div key={`note-${active}`} className="label-reveal inline-flex self-start border text-[9px] uppercase tracking-[0.45em] font-light px-5 py-2.5 mb-10" style={{ borderColor: current.colorBorder, color: current.color, opacity: 0, animationDelay: '200ms' }}>{current.note}</div>
+          <div key={`cta-${active}`} className="text-reveal flex flex-col sm:flex-row gap-4" style={{ opacity: 0, animationDelay: '260ms' }}>
+            <button onClick={handleAddToCart} className="group relative overflow-hidden flex items-center justify-center gap-2.5 px-10 py-4 text-[9px] uppercase tracking-[0.45em] font-light transition-all duration-300 hover:opacity-85 active:scale-[0.97]" style={{ backgroundColor: current.color, color: '#0A0A0A' }}>
               <ShoppingCart size={12} strokeWidth={1.5} />
               <span>Add to Cart</span>
-              {cartCountForActive > 0 && (
-                <span
-                  className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full text-[7px] flex items-center justify-center font-bold"
-                  style={{ backgroundColor: '#0A0A0A', color: current.color }}
-                >
-                  {cartCountForActive}
-                </span>
-              )}
+              {cartCountForActive > 0 && <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full text-[7px] flex items-center justify-center font-bold" style={{ backgroundColor: '#0A0A0A', color: current.color }}>{cartCountForActive}</span>}
             </button>
-
-            <button
-              onClick={handleDiscover}
-              className="group flex items-center justify-center gap-2.5 px-10 py-4 text-[9px] uppercase tracking-[0.45em] font-light border transition-all duration-300 hover:bg-white/[0.04] active:scale-[0.97]"
-              style={{
-                borderColor: detailOpen ? current.color : current.colorBorder,
-                color: detailOpen ? current.color : 'rgba(255,255,255,0.45)',
-              }}
-            >
+            <button onClick={handleDiscover} className="group flex items-center justify-center gap-2.5 px-10 py-4 text-[9px] uppercase tracking-[0.45em] font-light border transition-all duration-300 hover:bg-white/[0.04] active:scale-[0.97]" style={{ borderColor: detailOpen ? current.color : current.colorBorder, color: detailOpen ? current.color : 'rgba(255,255,255,0.45)' }}>
               <span>{detailOpen ? 'Close Details' : 'Discover More'}</span>
-              <ArrowRight
-                size={12}
-                strokeWidth={1.5}
-                className="transition-transform duration-300"
-                style={{ transform: detailOpen ? 'rotate(90deg)' : 'translateX(0px)' }}
-              />
+              <ArrowRight size={12} strokeWidth={1.5} className="transition-transform duration-300" style={{ transform: detailOpen ? 'rotate(90deg)' : 'translateX(0px)' }} />
             </button>
           </div>
-
-          {/* Ingredient detail panel */}
           {detailOpen && (
-            <div
-              className="detail-reveal mt-8 pt-8 border-t"
-              style={{ borderColor: current.colorBorder }}
-            >
-              <p
-                className="text-[8px] uppercase tracking-[0.6em] font-light mb-5"
-                style={{ color: current.color, opacity: 0.55 }}
-              >
-                What's Inside
-              </p>
-
+            <div className="detail-reveal mt-8 pt-8 border-t" style={{ borderColor: current.colorBorder }}>
+              <p className="text-[8px] uppercase tracking-[0.6em] font-light mb-5" style={{ color: current.color, opacity: 0.55 }}>What's Inside</p>
               <div className="flex flex-col gap-3 mb-6">
                 {current.ingredients.map((ing, i) => (
                   <div key={i} className="flex items-center gap-3">
-                    <div
-                      className="w-1 h-1 rounded-full flex-shrink-0"
-                      style={{ backgroundColor: current.color, opacity: 0.45 }}
-                    />
-                    <p className="text-white/35 text-[11px] font-light tracking-wide">
-                      {ing}
-                    </p>
+                    <div className="w-1 h-1 rounded-full flex-shrink-0" style={{ backgroundColor: current.color, opacity: 0.45 }} />
+                    <p className="text-white/35 text-[11px] font-light tracking-wide">{ing}</p>
                   </div>
                 ))}
               </div>
-
-              <div
-                className="flex items-center justify-between p-4 border"
-                style={{ borderColor: current.colorBorder }}
-              >
+              <div className="flex items-center justify-between p-4 border" style={{ borderColor: current.colorBorder }}>
                 <div>
-                  <p className="text-[8px] uppercase tracking-[0.4em] text-white/20 font-light mb-1">
-                    Volume
-                  </p>
-                  <p
-                    className="font-headline text-2xl font-light"
-                    style={{ color: current.color, opacity: 0.75 }}
-                  >
-                    {current.volume}
-                    <span className="text-white/20 text-xs ml-2 tracking-widest font-light">
-                      slim can
-                    </span>
-                  </p>
+                  <p className="text-[8px] uppercase tracking-[0.4em] text-white/20 font-light mb-1">Volume</p>
+                  <p className="font-headline text-2xl font-light" style={{ color: current.color, opacity: 0.75 }}>{current.volume}<span className="text-white/20 text-xs ml-2 tracking-widest font-light">slim can</span></p>
                 </div>
                 <div className="text-right">
-                  <p className="text-[8px] uppercase tracking-[0.4em] text-white/20 font-light mb-1">
-                    Calories
-                  </p>
-                  <p
-                    className="font-headline text-2xl font-light"
-                    style={{ color: current.color, opacity: 0.75 }}
-                  >
-                    0
-                    <span className="text-white/20 text-xs ml-1 tracking-widest font-light">
-                      kcal
-                    </span>
-                  </p>
+                  <p className="text-[8px] uppercase tracking-[0.4em] text-white/20 font-light mb-1">Calories</p>
+                  <p className="font-headline text-2xl font-light" style={{ color: current.color, opacity: 0.75 }}>0<span className="text-white/20 text-xs ml-1 tracking-widest font-light">kcal</span></p>
                 </div>
               </div>
             </div>
           )}
         </div>
-
-        {/* RIGHT — product visual */}
         <div className="flex items-center justify-center order-1 md:order-2 relative">
-          <p
-            key={`bg-${active}`}
-            className="absolute font-headline font-extralight select-none pointer-events-none text-center leading-none"
-            style={{
-              fontSize:      'clamp(4rem, 16vw, 14rem)',
-              color:         current.color,
-              opacity:       0.04,
-              letterSpacing: '-0.04em',
-              whiteSpace:    'nowrap',
-            }}
-          >
-            {current.name}
-          </p>
-
-          <div
-            key={`can-wrap-${active}`}
-            ref={canRef}
-            style={{
-              opacity:    animating ? 0 : 1,
-              transform:  animating ? 'scale(0.93)' : 'scale(1)',
-              transition: 'opacity 0.35s ease, transform 0.35s ease',
-            }}
-          >
+          <p key={`bg-${active}`} className="absolute font-headline font-extralight select-none pointer-events-none text-center leading-none" style={{ fontSize: 'clamp(4rem, 16vw, 14rem)', color: current.color, opacity: 0.04, letterSpacing: '-0.04em', whiteSpace: 'nowrap' }}>{current.name}</p>
+          <div key={`can-wrap-${active}`} ref={canRef} style={{ opacity: animating ? 0 : 1, transform: animating ? 'scale(0.93)' : 'scale(1)', transition: 'opacity 0.35s ease, transform 0.35s ease' }}>
             <div className="can-float relative w-[200px] h-[340px] md:w-[260px] md:h-[430px]">
-               <Image
-                src={current.image}
-                alt={current.name}
-                fill
-                className="object-contain p-4"
-                style={{
-                  filter: `drop-shadow(0 30px 60px ${current.colorGlow})`,
-                  transition: 'filter 0.6s ease',
-                }}
-              />
-              <div
-                className="absolute -bottom-6 left-1/2 -translate-x-1/2 w-[75%] h-16 rounded-full blur-[45px] -z-10 transition-all duration-1000"
-                style={{ backgroundColor: current.colorGlow }}
-              />
+               <Image src={current.image} alt={current.name} fill className="object-contain p-4" style={{ filter: `drop-shadow(0 30px 60px ${current.colorGlow})`, transition: 'filter 0.6s ease' }} />
+              <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 w-[75%] h-16 rounded-full blur-[45px] -z-10 transition-all duration-1000" style={{ backgroundColor: current.colorGlow }} />
             </div>
           </div>
         </div>
       </div>
-
-      {/* ── Bottom Selector ── */}
       <div className="relative z-10 px-8 md:px-20 pb-16">
         <div className="h-px bg-white/[0.06] mb-8" />
         <div className="flex items-start justify-between gap-4">
           {FLAVOURS.map((f, i) => (
-            <button
-              key={f.id}
-              onClick={() => handleGoTo(i)}
-              className="group flex-1 flex flex-col gap-3 text-left"
-            >
+            <button key={f.id} onClick={() => handleGoTo(i)} className="group flex-1 flex flex-col gap-3 text-left">
               <div className="h-px w-full bg-white/[0.06]">
-                <div
-                  className="h-full transition-all duration-500"
-                  style={{
-                    width: i === active ? '100%' : '0%',
-                    backgroundColor: f.color,
-                  }}
-                />
+                <div className="h-full transition-all duration-500" style={{ width: i === active ? '100%' : '0%', backgroundColor: f.color }} />
               </div>
-              <p
-                className="text-[8px] uppercase tracking-[0.4em] font-light transition-colors duration-300"
-                style={{ color: i === active ? f.color : 'rgba(255,255,255,0.2)' }}
-              >
-                {f.number}
-              </p>
-              <p
-                className={cn(
-                  "font-headline font-light transition-all duration-300 leading-tight text-[0.85rem] md:text-[1.05rem]",
-                  i === active ? "text-white/80" : "text-white/20 group-hover:text-white/40"
-                )}
-              >
-                {f.name}
-              </p>
+              <p className="text-[8px] uppercase tracking-[0.4em] font-light transition-colors duration-300" style={{ color: i === active ? f.color : 'rgba(255,255,255,0.2)' }}>{f.number}</p>
+              <p className={cn("font-headline font-light transition-all duration-300 leading-tight text-[0.85rem] md:text-[1.05rem]", i === active ? "text-white/80" : "text-white/20 group-hover:text-white/40")}>{f.name}</p>
             </button>
           ))}
         </div>
         <div className="mt-8 h-px bg-white/[0.05] overflow-hidden">
-          <div
-            key={`prog-${active}`}
-            className="h-full"
-            style={{
-              backgroundColor: current.color,
-              opacity: 0.35,
-              animation: 'progressFill 5s linear forwards',
-            }}
-          />
+          <div key={`prog-${active}`} className="h-full" style={{ backgroundColor: current.color, opacity: 0.35, animation: 'progressFill 5s linear forwards' }} />
         </div>
       </div>
-
-      {/* ── Toast ── */}
-      <div
-        className={cn(
-          "fixed bottom-10 left-1/2 -translate-x-1/2 z-[200] px-8 py-4 border backdrop-blur-xl text-[10px] uppercase tracking-[0.4em] font-light whitespace-nowrap transition-all duration-400",
-          toastVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"
-        )}
-        style={{
-          backgroundColor: 'rgba(10,10,10,0.95)',
-          borderColor: current.colorBorder,
-          color: current.color,
-        }}
-      >
-        {toastMsg}
-      </div>
+      <div className={cn("fixed bottom-10 left-1/2 -translate-x-1/2 z-[200] px-8 py-4 border backdrop-blur-xl text-[10px] uppercase tracking-[0.4em] font-light whitespace-nowrap transition-all duration-400", toastVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none")} style={{ backgroundColor: 'rgba(10,10,10,0.95)', borderColor: current.colorBorder, color: current.color }}>{toastMsg}</div>
     </section>
   );
 }
