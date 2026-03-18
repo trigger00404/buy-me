@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from 'react';
@@ -15,10 +14,10 @@ import {
 } from "@/components/ui/sheet";
 
 const COLLECTION_ITEMS = [
-  { id: 'citrus', name: 'Zesty Citrus', price: '₹45', imageId: 'citrus-flavour' },
-  { id: 'berry', name: 'Forest Berry', price: '₹45', imageId: 'berry-flavour' },
-  { id: 'mint', name: 'Crystal Mint', price: '₹45', imageId: 'mint-flavour' },
-  { id: 'tropical', name: 'Golden Tropical', price: '₹45', imageId: 'tropical-flavour' },
+  { id: 'mango', name: 'Golden Hour', price: '₹45', imageId: 'flavour-mango' },
+  { id: 'blueberry', name: 'Midnight Berry', price: '₹45', imageId: 'flavour-blueberry' },
+  { id: 'lime', name: 'The Edge', price: '₹45', imageId: 'flavour-lime' },
+  { id: 'rose', name: 'First Bloom', price: '₹45', imageId: 'flavour-rose' },
 ];
 
 export function PriceCTA() {
@@ -77,7 +76,7 @@ export function PriceCTA() {
                 })}
               </div>
               <div className="p-8 border-t border-white/5 mt-auto">
-                <Button className="w-full bg-white text-black rounded-none h-14 text-[10px] uppercase tracking-[0.4em] font-bold">
+                <Button className="w-full bg-white text-black rounded-none h-14 text-[10px] uppercase tracking-[0.45em] font-bold">
                   Checkout — All Curations
                 </Button>
               </div>

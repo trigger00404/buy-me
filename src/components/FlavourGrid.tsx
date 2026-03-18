@@ -6,10 +6,10 @@ import { ScrollReveal } from './ScrollReveal';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const GRID_FLAVOURS = [
-  { id: 'citrus', name: 'Zesty Citrus', color: 'rgba(102, 54, 25, 0.4)', imageId: 'citrus-flavour', note: 'Sun-drenched brilliance' },
-  { id: 'berry', name: 'Forest Berry', color: 'rgba(85, 41, 59, 0.4)', imageId: 'berry-flavour', note: 'Velvet fruit essence' },
-  { id: 'mint', name: 'Crystal Mint', color: 'rgba(38, 77, 77, 0.4)', imageId: 'mint-flavour', note: 'Icy garden extraction' },
-  { id: 'tropical', name: 'Golden Tropical', color: 'rgba(102, 68, 25, 0.4)', imageId: 'tropical-flavour', note: 'Exotic volcanic layer' },
+  { id: 'lime', name: 'The Edge', color: 'rgba(16, 185, 129, 0.15)', imageId: 'flavour-lime', note: 'Sharp Persian lime' },
+  { id: 'blueberry', name: 'Midnight Berry', color: 'rgba(124, 58, 237, 0.15)', imageId: 'flavour-blueberry', note: 'Wild forest essence' },
+  { id: 'rose', name: 'First Bloom', color: 'rgba(244, 63, 94, 0.15)', imageId: 'flavour-rose', note: 'Damask rose petals' },
+  { id: 'mango', name: 'Golden Hour', color: 'rgba(245, 158, 11, 0.15)', imageId: 'flavour-mango', note: 'Alphonso mango fizz' },
 ];
 
 export function FlavourGrid() {
@@ -18,7 +18,7 @@ export function FlavourGrid() {
       <div className="container mx-auto">
         <ScrollReveal>
           <div className="text-center mb-24">
-            <span className="text-white/30 uppercase tracking-[0.5em] text-[10px] block mb-4">The Selection</span>
+            <span className="text-white/30 uppercase tracking-[0.5em] text-[10px] block mb-4 font-bold">The Selection</span>
             <h2 className="text-4xl md:text-6xl font-headline font-light tracking-tight">Browse All Curations</h2>
           </div>
         </ScrollReveal>

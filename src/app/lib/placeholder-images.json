@@ -7,25 +7,25 @@
       "imageHint": "sparkling water can"
     },
     {
-      "id": "citrus-flavour",
+      "id": "flavour-lime",
       "description": "Deep amber citrus sparkling water can",
       "imageUrl": "/images/citrus-flavour.png",
       "imageHint": "orange citrus"
     },
     {
-      "id": "berry-flavour",
+      "id": "flavour-blueberry",
       "description": "Deep rose berry sparkling water can",
       "imageUrl": "/images/berry-flavour.png",
       "imageHint": "berries fruit"
     },
     {
-      "id": "mint-flavour",
+      "id": "flavour-rose",
       "description": "Deep teal mint sparkling water can",
       "imageUrl": "/images/mint-flavour.png",
       "imageHint": "mint leaf"
     },
     {
-      "id": "tropical-flavour",
+      "id": "flavour-mango",
       "description": "Deep gold tropical sparkling water can",
       "imageUrl": "/images/tropical-flavour.png",
       "imageHint": "tropical fruit"

@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
-import { CursorFollower } from '@/components/CursorFollower';
 import { ParticleBackground } from '@/components/ParticleBackground';
 
 export const metadata: Metadata = {
   title: 'Buy Me | Luxury Refreshment. Honest Price.',
   description: 'Premium sparkling water for those with taste. Four bold flavours, crafted for the discerning palate.',
-  keywords: ['sparkling water', 'luxury water', 'flavoured water', 'Buy Me'],
+  keywords: ['sparkling water', 'luxury water', 'flavoured water', 'Buy Me', 'premium drinks', 'natural sparkling water'],
   authors: [{ name: 'Buy Me' }],
+  creator: 'Buy Me',
   openGraph: {
     type: 'website',
     locale: 'en_IN',
@@ -19,6 +19,9 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Buy Me | Luxury Refreshment. Honest Price.',
     description: 'Premium sparkling water. Four bold flavours. Crafted for those with taste.',
+  },
+  icons: {
+    icon: '/favicon.ico',
   },
 };
 
@@ -44,9 +47,6 @@ export default function RootLayout({
       <body className="font-body antialiased bg-[#0A0A0A] text-white overflow-x-hidden selection:bg-white/15 selection:text-white">
         {/* Cinematic Particles — fixed background layer */}
         <ParticleBackground />
-
-        {/* Custom Cursor — client only, no hydration conflict */}
-        <CursorFollower />
 
         {/* Content layer */}
         <div className="relative z-10">
