@@ -33,17 +33,38 @@
 }
 
 @layer base {
+  /* Hide default cursor everywhere */
+  *, *::before, *::after {
+    cursor: none !important;
+  }
+
+  /* Restore cursor for touch devices where hover isn't supported */
+  @media (hover: none) {
+    *, *::before, *::after {
+      cursor: auto !important;
+    }
+  }
+
   * {
     @apply border-border;
   }
+
   body {
     @apply bg-background text-foreground selection:bg-white/10 selection:text-white font-light;
     line-height: 1.8;
+    /* Page fade in */
+    animation: fadeIn 0.8s ease forwards;
   }
+
   h1, h2, h3, h4, h5, h6 {
     @apply font-headline font-light tracking-wide;
     letter-spacing: 0.05em;
   }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
 .snap-container {
