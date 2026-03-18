@@ -1,10 +1,8 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from 'react';
-import Image from 'next/image';
+import React, { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { ShoppingCart, ArrowRight } from 'lucide-react';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const FLAVOURS = [
   {
@@ -20,7 +18,6 @@ const FLAVOURS = [
     bg:          'radial-gradient(ellipse 60% 70% at 60% 50%, rgba(245,158,11,0.07) 0%, transparent 100%)',
     emoji:       '🥭',
     number:      '01',
-    imageId:     'tropical-flavour',
   },
   {
     id:          'midnight-berry',
@@ -35,7 +32,6 @@ const FLAVOURS = [
     bg:          'radial-gradient(ellipse 60% 70% at 60% 50%, rgba(124,58,237,0.07) 0%, transparent 100%)',
     emoji:       '🫐',
     number:      '02',
-    imageId:     'berry-flavour',
   },
   {
     id:          'the-edge',
@@ -50,7 +46,6 @@ const FLAVOURS = [
     bg:          'radial-gradient(ellipse 60% 70% at 60% 50%, rgba(16,185,129,0.07) 0%, transparent 100%)',
     emoji:       '🍋',
     number:      '03',
-    imageId:     'citrus-flavour',
   },
   {
     id:          'first-bloom',
@@ -65,7 +60,6 @@ const FLAVOURS = [
     bg:          'radial-gradient(ellipse 60% 70% at 60% 50%, rgba(244,63,94,0.07) 0%, transparent 100%)',
     emoji:       '🌸',
     number:      '04',
-    imageId:     'mint-flavour',
   },
 ];
 
@@ -115,9 +109,9 @@ export function FlavourShowcase() {
     if (intervalRef.current) clearInterval(intervalRef.current);
     
     setTimeout(() => {
-      setActive(prev => 
-        typeof indexOrUpdater === 'function' 
-          ? indexOrUpdater(prev) 
+      setActive(prev =>
+        typeof indexOrUpdater === 'function'
+          ? indexOrUpdater(prev)
           : indexOrUpdater
       );
       setAnimating(false);
@@ -130,7 +124,12 @@ export function FlavourShowcase() {
 
   const handleAddToCart = () => {
     setCart(prev => [...prev, current.id]);
-    showToast(`${current.name} added to collection`);
+    showToast(`${current.name} added to cart ✓`);
+  };
+
+  const handleDiscover = () => {
+    const el = document.getElementById('all-flavours');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
@@ -140,66 +139,88 @@ export function FlavourShowcase() {
     >
       <style>{`
         @keyframes canFloat {
-          0%, 100% { transform: translateY(0px);   }
-          50%       { transform: translateY(-12px); }
+          0%, 100% { transform: translateY(0px); }
+          50%       { transform: translateY(-14px); }
         }
         @keyframes fadeSlideUp {
-          from { opacity: 0; transform: translateY(24px); }
-          to   { opacity: 1; transform: translateY(0);    }
+          from { opacity: 0; transform: translateY(22px); }
+          to   { opacity: 1; transform: translateY(0); }
         }
         @keyframes fadeSlideDown {
-          from { opacity: 0; transform: translateY(-16px); }
-          to   { opacity: 1; transform: translateY(0);     }
+          from { opacity: 0; transform: translateY(-14px); }
+          to   { opacity: 1; transform: translateY(0); }
         }
-        .can-float   { animation: canFloat 6s ease-in-out infinite; }
-        .text-reveal { animation: fadeSlideUp 0.6s cubic-bezier(0.22,1,0.36,1) forwards; }
-        .label-reveal{ animation: fadeSlideDown 0.5s cubic-bezier(0.22,1,0.36,1) forwards; }
+        @keyframes progressFill {
+          from { width: 0%; }
+          to   { width: 100%; }
+        }
+        @keyframes toastIn {
+          from { opacity: 0; transform: translateY(16px); }
+          to   { opacity: 1; transform: translateY(0); }
+        }
+        .can-float    { animation: canFloat 6s ease-in-out infinite; }
+        .text-reveal  { animation: fadeSlideUp 0.6s cubic-bezier(0.22,1,0.36,1) forwards; }
+        .label-reveal { animation: fadeSlideDown 0.5s cubic-bezier(0.22,1,0.36,1) forwards; }
+        .toast-in     { animation: toastIn 0.35s cubic-bezier(0.22,1,0.36,1) forwards; }
       `}</style>
 
-      {/* Background Glow */}
+      {/* ── Toast notification ── */}
+      {toastVisible && (
+        <div
+          className="toast-in fixed bottom-10 left-1/2 -translate-x-1/2 z-[200] px-8 py-4 border text-[10px] uppercase tracking-[0.4em] font-light backdrop-blur-xl"
+          style={{
+            backgroundColor: 'rgba(10,10,10,0.92)',
+            borderColor:      current.colorBorder,
+            color:            current.color,
+          }}
+        >
+          {toastMsg}
+        </div>
+      )}
+
+      {/* ── Background glow ── */}
       <div
         className="absolute inset-0 z-0 transition-all duration-1000 ease-out"
         style={{ background: current.bg }}
       />
 
-      {/* Header Info */}
+      {/* ── Top label ── */}
       <div className="relative z-10 flex items-center justify-between px-8 md:px-20 pt-32 pb-8">
-        <div className="flex items-center gap-4">
-          <p className="text-[8px] uppercase tracking-[0.7em] text-white/20 font-light">
-            Our Collection
-          </p>
-          <div className="w-8 h-px bg-white/10" />
-          <p className="text-[9px] text-white/40 font-light italic">
-            Curated selection of {FLAVOURS.length} varieties
-          </p>
-        </div>
+        <p className="text-[8px] uppercase tracking-[0.7em] text-white/20 font-light">
+          Our Collection
+        </p>
         <div className="flex items-center gap-3">
-          <div className="flex -space-x-1">
-            {cart.slice(-3).map((item, i) => (
-              <div key={i} className="w-5 h-5 rounded-full bg-white/10 border border-[#0A0A0A] flex items-center justify-center text-[10px]">
-                {FLAVOURS.find(f => f.id === item)?.emoji}
-              </div>
-            ))}
-          </div>
+           {cart.length > 0 && (
+             <div className="flex -space-x-1">
+               {cart.slice(-3).map((id, i) => (
+                 <div key={i} className="w-5 h-5 rounded-full bg-white/10 border border-[#0A0A0A] flex items-center justify-center text-[10px]">
+                   {FLAVOURS.find(f => f.id === id)?.emoji}
+                 </div>
+               ))}
+             </div>
+           )}
           <p className="text-[8px] uppercase tracking-[0.5em] text-white/15 font-light">
             {active + 1} / {FLAVOURS.length}
           </p>
         </div>
       </div>
 
-      {/* Main Content Grid */}
+      {/* ── Main split layout ── */}
       <div className="relative z-10 flex-1 grid grid-cols-1 md:grid-cols-2 items-center gap-0 px-8 md:px-20 pb-16">
-        
-        {/* Text Content */}
+
+        {/* LEFT — text */}
         <div className="flex flex-col justify-center order-2 md:order-1 mt-10 md:mt-0">
+
+          {/* Number */}
           <div
             key={`num-${active}`}
             className="label-reveal text-[10px] uppercase tracking-[0.6em] font-light mb-6"
             style={{ color: current.color, opacity: 0.6 }}
           >
-            Selection No. {current.number}
+            No. {current.number}
           </div>
 
+          {/* Name */}
           <h2
             key={`name-${active}`}
             className="text-reveal font-headline font-extralight tracking-[-0.02em] leading-[0.95] mb-3"
@@ -208,44 +229,50 @@ export function FlavourShowcase() {
             {current.name}
           </h2>
 
+          {/* Sub name */}
           <p
             key={`sub-${active}`}
             className="text-reveal font-headline italic font-light text-white/30 mb-8"
-            style={{ fontSize: 'clamp(1.2rem, 3vw, 2rem)', opacity: 0, animationDelay: '80ms' }}
+            style={{ fontSize: 'clamp(1.1rem, 2.5vw, 1.8rem)', opacity: 0, animationDelay: '80ms' }}
           >
             {current.sub}
           </p>
 
+          {/* Divider */}
           <div
-            className="h-px mb-8 transition-all duration-1000"
+            className="h-px mb-8 transition-colors duration-1000"
             style={{ width: '60px', backgroundColor: current.color, opacity: 0.3 }}
           />
 
+          {/* Description */}
           <p
             key={`desc-${active}`}
-            className="text-reveal text-white/40 font-light leading-[1.85] max-w-sm mb-8 text-sm md:text-base"
+            className="text-reveal text-white/40 font-light leading-[1.85] max-w-sm mb-6 text-sm md:text-base"
             style={{ opacity: 0, animationDelay: '140ms' }}
           >
             {current.description}
           </p>
 
-          <div className="flex items-center gap-6 mb-10">
-            <div
-              key={`note-${active}`}
-              className="label-reveal inline-flex border text-[9px] uppercase tracking-[0.45em] font-light px-5 py-2.5"
-              style={{ borderColor: current.colorBorder, color: current.color, opacity: 0, animationDelay: '200ms' }}
-            >
-              {current.note}
-            </div>
-            <div 
-              key={`price-${active}`}
-              className="text-reveal font-headline text-2xl font-light text-white/80"
-              style={{ opacity: 0, animationDelay: '230ms' }}
-            >
-              {current.price}
-            </div>
+          {/* Price */}
+          <p
+            key={`price-${active}`}
+            className="text-reveal font-headline font-light mb-6"
+            style={{ fontSize: '2rem', color: current.color, opacity: 0, animationDelay: '170ms' }}
+          >
+            {current.price}
+            <span className="text-white/20 text-sm font-light ml-2 tracking-widest">per can</span>
+          </p>
+
+          {/* Tasting note */}
+          <div
+            key={`note-${active}`}
+            className="label-reveal inline-flex self-start border text-[9px] uppercase tracking-[0.45em] font-light px-5 py-2.5 mb-10"
+            style={{ borderColor: current.colorBorder, color: current.color, opacity: 0, animationDelay: '200ms' }}
+          >
+            {current.note}
           </div>
 
+          {/* CTA Buttons */}
           <div
             key={`cta-${active}`}
             className="text-reveal flex flex-col sm:flex-row gap-4"
@@ -253,33 +280,47 @@ export function FlavourShowcase() {
           >
             <button
               onClick={handleAddToCart}
-              className="group relative px-10 h-14 text-[9px] uppercase tracking-[0.45em] font-light transition-all duration-500 overflow-hidden flex items-center justify-center gap-2"
+              className="group relative overflow-hidden flex items-center justify-center gap-3 px-10 h-13 py-4 text-[9px] uppercase tracking-[0.45em] font-light transition-all duration-300 hover:opacity-85 active:scale-95"
               style={{ backgroundColor: current.color, color: '#0A0A0A' }}
             >
-              <span className="relative z-10">Add to Cart</span>
-              <ShoppingCart className="relative z-10 w-3 h-3 group-hover:translate-x-1 transition-transform" />
+              <ShoppingCart size={13} strokeWidth={1.5} />
+              <span>Add to Cart</span>
+              {cart.filter(id => id === current.id).length > 0 && (
+                <span
+                  className="absolute top-2 right-2 w-4 h-4 rounded-full text-[7px] flex items-center justify-center font-medium"
+                  style={{ backgroundColor: '#0A0A0A', color: current.color }}
+                >
+                  {cart.filter(id => id === current.id).length}
+                </span>
+              )}
             </button>
+
             <button
-              className="group px-10 h-14 text-[9px] uppercase tracking-[0.45em] font-light border transition-all duration-500 hover:bg-white/5 text-white/50 hover:text-white flex items-center justify-center gap-2"
+              onClick={handleDiscover}
+              className="group flex items-center justify-center gap-3 px-10 h-13 py-4 text-[9px] uppercase tracking-[0.45em] font-light border transition-all duration-300 hover:bg-white/5 text-white/50 hover:text-white active:scale-95"
               style={{ borderColor: current.colorBorder }}
             >
-              Discover More
-              <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
+              <span>Discover More</span>
+              <ArrowRight
+                size={12}
+                strokeWidth={1.5}
+                className="transition-transform duration-300 group-hover:translate-x-1"
+              />
             </button>
           </div>
         </div>
 
-        {/* Visuals - Can & Glow */}
+        {/* RIGHT — visual */}
         <div className="flex items-center justify-center order-1 md:order-2 relative">
           <p
-            key={`bg-name-${active}`}
-            className="absolute font-headline font-extralight uppercase select-none pointer-events-none text-center leading-none"
+            key={`bg-${active}`}
+            className="absolute font-headline font-extralight select-none pointer-events-none text-center leading-none"
             style={{
-              fontSize: 'clamp(5rem, 18vw, 16rem)',
-              color: current.color,
-              opacity: 0.04,
+              fontSize:      'clamp(4rem, 16vw, 14rem)',
+              color:         current.color,
+              opacity:       0.04,
               letterSpacing: '-0.04em',
-              whiteSpace: 'nowrap',
+              whiteSpace:    'nowrap',
             }}
           >
             {current.name}
@@ -287,116 +328,73 @@ export function FlavourShowcase() {
 
           <div
             ref={canRef}
-            className={cn(
-              "relative transition-opacity duration-350",
-              animating ? "opacity-0 scale-95" : "opacity-100 scale-100"
-            )}
-            style={{ transition: 'opacity 0.35s ease, transform 0.35s ease' }}
+            style={{
+              opacity:    animating ? 0 : 1,
+              transform:  animating ? 'scale(0.94)' : 'scale(1)',
+              transition: 'opacity 0.35s ease, transform 0.35s ease',
+            }}
           >
             <div className="can-float relative w-[200px] h-[340px] md:w-[260px] md:h-[430px]">
               <div
-                className="w-full h-full rounded-[32px] flex items-center justify-center relative overflow-hidden"
+                className="w-full h-full flex flex-col items-center justify-center relative overflow-hidden"
                 style={{
-                  background: `linear-gradient(160deg, ${current.color}18 0%, ${current.color}08 50%, transparent 100%)`,
-                  border: `1px solid ${current.colorBorder}`,
+                  borderRadius: '36px',
+                  background:   `linear-gradient(160deg, ${current.color}20 0%, ${current.color}08 60%, transparent 100%)`,
+                  border:       `1px solid ${current.colorBorder}`,
                 }}
               >
-                {PlaceHolderImages.find(img => img.id === current.imageId) ? (
-                  <Image
-                    src={PlaceHolderImages.find(img => img.id === current.imageId)!.imageUrl}
-                    alt={current.name}
-                    fill
-                    className="object-contain p-8 drop-shadow-2xl"
-                    data-ai-hint={PlaceHolderImages.find(img => img.id === current.imageId)!.imageHint}
-                  />
-                ) : (
-                  <div className="flex flex-col items-center gap-3 px-6">
-                    <span className="text-4xl mb-4">{current.emoji}</span>
-                    <p className="font-headline font-extralight text-center leading-tight text-white/60">
-                      {current.name}
-                    </p>
-                    <div className="w-px h-8 bg-white/10" />
-                    <p className="text-[8px] uppercase tracking-[0.5em] font-light text-white/30">
-                      Sparkling
-                    </p>
-                  </div>
-                )}
-                
-                {/* Rim lighting */}
-                <div className="absolute top-[10%] left-0 w-[1px] h-[70%] bg-gradient-to-b from-transparent via-white/10 to-transparent" />
-                <div className="absolute top-[10%] right-0 w-[1px] h-[70%] bg-gradient-to-b from-transparent via-white/5 to-transparent" />
+                <div
+                  className="absolute top-0 left-0 right-0 h-12 rounded-t-[36px]"
+                  style={{ background: `linear-gradient(to bottom, ${current.color}15, transparent)` }}
+                />
+
+                <div className="flex flex-col items-center gap-4 px-6 relative z-10">
+                  <span style={{ fontSize: '4rem', lineHeight: 1 }}>{current.emoji}</span>
+                  <div className="w-8 h-px" style={{ backgroundColor: current.color, opacity: 0.3 }} />
+                  <p className="font-headline font-extralight text-center leading-tight" style={{ color: current.color, fontSize: '1.1rem', opacity: 0.8 }}>
+                    {current.name}
+                  </p>
+                  <p className="text-[7px] uppercase tracking-[0.5em] font-light text-center" style={{ color: current.color, opacity: 0.4 }}>
+                    Buy Me · Sparkling
+                  </p>
+                </div>
+
+                <div className="absolute bottom-0 left-0 right-0 h-10 rounded-b-[36px]" style={{ background: `linear-gradient(to top, ${current.color}10, transparent)` }} />
+                <div className="absolute top-[8%] left-0 w-[1px] h-[75%]" style={{ background: `linear-gradient(to bottom, transparent, ${current.color}30, transparent)` }} />
+                <div className="absolute top-[8%] right-0 w-[1px] h-[75%]" style={{ background: `linear-gradient(to bottom, transparent, ${current.color}18, transparent)` }} />
               </div>
-              <div
-                className="absolute -bottom-6 left-1/2 -translate-x-1/2 w-[70%] h-16 rounded-full blur-[40px] -z-10 transition-colors duration-1000"
-                style={{ backgroundColor: current.colorGlow }}
-              />
+              <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 w-[75%] h-16 rounded-full blur-[45px] -z-10 transition-colors duration-1000" style={{ backgroundColor: current.colorGlow }} />
             </div>
           </div>
         </div>
       </div>
 
-      {/* Selector Navigation */}
+      {/* Selector */}
       <div className="relative z-10 px-8 md:px-20 pb-16">
         <div className="h-px bg-white/[0.06] mb-8" />
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex items-start justify-between gap-4">
           {FLAVOURS.map((f, i) => (
             <button
               key={f.id}
               onClick={() => handleGoTo(i)}
               className="group flex-1 flex flex-col gap-3 text-left transition-all duration-300"
             >
-              <div className="h-px w-full transition-all duration-500 ease-out bg-white/5">
-                <div
-                  className="h-full transition-all duration-500"
-                  style={{ width: i === active ? '100%' : '0%', backgroundColor: f.color }}
-                />
+              <div className="h-px w-full bg-white/[0.06]">
+                <div className="h-full transition-all duration-500" style={{ width: i === active ? '100%' : '0%', backgroundColor: f.color }} />
               </div>
-              <div className="flex flex-col gap-1">
-                <p
-                  className="text-[8px] uppercase tracking-[0.4em] font-light transition-colors duration-300"
-                  style={{ color: i === active ? f.color : 'rgba(255,255,255,0.2)' }}
-                >
-                  {f.number}
-                </p>
-                <p className={cn(
-                  "font-headline font-light transition-all duration-300 leading-tight text-[0.85rem] md:text-[1.1rem]",
-                  i === active ? "text-white/80" : "text-white/20 group-hover:text-white/40"
-                )}>
-                  {f.name}
-                </p>
-              </div>
+              <p className="text-[8px] uppercase tracking-[0.4em] font-light transition-colors duration-300" style={{ color: i === active ? f.color : 'rgba(255,255,255,0.2)' }}>
+                {f.number}
+              </p>
+              <p className={cn("font-headline font-light transition-all duration-300 leading-tight text-[0.85rem] md:text-[1.05rem]", i === active ? "text-white/80" : "text-white/20 group-hover:text-white/40")}>
+                {f.name}
+              </p>
             </button>
           ))}
         </div>
-
-        {/* Global Progress */}
-        <div className="mt-8 h-[1px] bg-white/[0.05] overflow-hidden">
-          <div
-            key={`progress-${active}`}
-            className="h-full"
-            style={{
-              backgroundColor: current.color,
-              opacity: 0.3,
-              animation: 'progressFill 5s linear forwards',
-            }}
-          />
+        <div className="mt-8 h-px bg-white/[0.05] overflow-hidden">
+          <div key={`prog-${active}`} className="h-full" style={{ backgroundColor: current.color, opacity: 0.35, animation: 'progressFill 5s linear forwards' }} />
         </div>
       </div>
-
-      {/* Floating Toast */}
-      <div className={cn(
-        "fixed bottom-10 left-1/2 -translate-x-1/2 z-[100] px-8 py-4 bg-white text-black text-[10px] uppercase tracking-[0.4em] transition-all duration-500 shadow-2xl",
-        toastVisible ? "translate-y-0 opacity-100" : "translate-y-10 opacity-0"
-      )}>
-        {toastMsg}
-      </div>
-
-      <style>{`
-        @keyframes progressFill {
-          from { width: 0%; }
-          to   { width: 100%; }
-        }
-      `}</style>
     </section>
   );
 }
