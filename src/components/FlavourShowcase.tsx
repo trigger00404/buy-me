@@ -391,6 +391,7 @@ export function FlavourShowcase() {
           </p>
 
           <div
+            key={`can-wrap-${active}`}
             ref={canRef}
             style={{
               opacity:    animating ? 0 : 1,
@@ -403,9 +404,10 @@ export function FlavourShowcase() {
                 src={current.image}
                 alt={current.name}
                 fill
-                className="object-contain p-6"
+                className="object-contain p-4"
                 style={{
                   filter: `drop-shadow(0 30px 60px ${current.colorGlow})`,
+                  transition: 'filter 0.6s ease',
                 }}
               />
               <div
